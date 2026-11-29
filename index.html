@@ -296,7 +296,7 @@ async function fillDistances(){
 async function boot(){
   loadLocal();applyInvite();render();showSync();
   if(!cfg.gasUrl){checkSharedCsv();return;}
-  try{const c=await gasPost('loadCfg');if(c.cfg.members&&c.cfg.members.length)cfg.members=c.cfg.members;cfg.base=c.cfg.base||cfg.base;cfg.hasAiKey=!!c.cfg.hasAiKey;cfg.aiLimit=c.cfg.aiLimit;cfg.aiUsed=c.cfg.aiUsed;saveCfgLocal();renderAi();renderSet();}catch(e){lastErr=e.message;}
+  try{const c=await gasPost('loadCfg');if(c.cfg.members&&c.cfg.members.length)cfg.members=c.cfg.members;cfg.base=c.cfg.base||cfg.base;cfg.hasAiKey=!!c.cfg.hasAiKey;cfg.aiLimit=c.cfg.aiLimit;cfg.aiUsed=c.cfg.aiUsed;cfg.emailSet=c.cfg.emailSet||{};cfg.reminderOn=c.cfg.reminderOn;saveCfgLocal();renderAi();renderSet();}catch(e){lastErr=e.message;}
   await syncNow();
   checkSharedCsv();
   fillDistances();
@@ -375,6 +375,8 @@ function renderHome(){
   const yKm=yEv.reduce((s,e)=>s+cfg.members.reduce((a,m)=>a+memberKm(e,m.id),0),0);
   let h='';
   if(!cfg.gasUrl)h+=`<div class="banner"><b>⚠️ 共有データにつながっていません</b><br>この端末のデータは他のメンバーと共有されず、予定も自動で入りません。メンバーから届いた<b>招待リンク</b>を開いてください。</div>`;
+  const dl=upcomingDeadlines();
+  if(dl.length)h+=`<div class="sec">近い締切</div><div class="card" style="padding:6px 12px">${dl.slice(0,5).map(({e,d})=>`<div class="row" onclick="openEvent('${e.id}')"><span style="min-width:0"><b>${esc(d.label)}</b> ${dlBadge(d)}<br><span class="muted" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${fmtDate(d.date)}${d.time?' '+esc(d.time):''}・${esc(e.name)}</span></span><button class="btn btn-sm btn-pink" onclick="event.stopPropagation();toggleDl('${e.id}','${d.id}')">済</button></div>`).join('')}</div>`;
   h+=`<div class="sec">次の予定 <button class="btn btn-sm" onclick="go('cal')">カレンダー</button></div>`;
   h+=next.length?next.map(evRow).join(''):`<div class="empty">今後の予定はまだありません<br>高嶺のなでしこのライブ・リリイベは自動で入ります</div>`;
   if(up.length&&!mine.length)h+=`<div class="muted" style="margin:-2px 2px 8px">予定をタップして、行く人に印を付けてください</div>`;
@@ -524,15 +526,17 @@ function renderStat(){
 // ════════ AIチャット ════════
 let chat=[];try{chat=JSON.parse(localStorage.getItem('oshi_chat')||'[]');}catch(e){}
 let chatBusy=false;
-const SUGGEST=['今年いくら使った？','一番お金がかかったイベントは？','次の主催ライブはいつ？','今年の移動距離は？','CDは何枚買った？','2025年と2026年の違いは？'];
+const SUGGEST=['今年いくら使った？','一番お金がかかったイベントは？','次の主催ライブはいつ？','近い締切は？','CDは何枚買った？','2025年と2026年の違いは？'];
 function renderAi(){
   const el=$('p-ai');if(!el)return;
   let h='';
   if(!cfg.gasUrl)h+=`<div class="banner"><b>共有データにつながっていません</b><br>招待リンクを開いてください。</div>`;
   else if(!cfg.hasAiKey)h+=`<div class="banner"><b>AIを使うにはAPIキーの登録が必要です</b><br>設定タブの「AIチャット」で、AnthropicのAPIキーを1回だけ登録してください（全員で使えます）。</div>`;
+  const me=getMe();
+  h+=`<div class="card" style="padding:8px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="muted">話している人</span><span class="toggles">${cfg.members.map(m=>`<button class="tg ${me===m.id?'on':''}" style="padding:4px 10px;font-size:12px;${me===m.id?`background:${m.color};border-color:${m.color}`:''}" onclick="setMe('${m.id}');renderAi()">${esc(m.name)}</button>`).join('')}</span></div>`;
   h+=`<div id="chatLog">`;
-  if(!chat.length)h+=`<div class="empty" style="padding:18px 6px">アプリのデータ（予定・参加・支出・距離・チケット・CD）から答えます。<br>例えばこんなことを聞けます👇</div>`;
-  h+=chat.map(m=>`<div style="display:flex;justify-content:${m.role==='user'?'flex-end':'flex-start'};margin:6px 0"><div style="max-width:86%;padding:10px 12px;border-radius:14px;font-size:14px;line-height:1.65;white-space:pre-wrap;${m.role==='user'?'background:var(--pink);color:#fff;border-bottom-right-radius:4px':'background:var(--white);border:1px solid var(--border);border-bottom-left-radius:4px'}">${esc(m.content)}</div></div>`).join('');
+  if(!chat.length)h+=`<div class="empty" style="padding:18px 6px">アプリのデータ（予定・参加・支出・距離・チケット・CD・締切）から答えます。<br>「昨日の名古屋の高速代6,600円、俺が払って3人で割り勘」「クリスマスパーティの入金締切は12/3の23:59」のように頼むと、内容を確認してから登録します👇</div>`;
+  h+=chat.map((m,i)=>`<div style="display:flex;justify-content:${m.role==='user'?'flex-end':'flex-start'};margin:6px 0"><div style="max-width:86%">${m.content?`<div style="padding:10px 12px;border-radius:14px;font-size:14px;line-height:1.65;white-space:pre-wrap;${m.role==='user'?'background:var(--pink);color:#fff;border-bottom-right-radius:4px':'background:var(--white);border:1px solid var(--border);border-bottom-left-radius:4px'}">${esc(m.content)}</div>`:''}${(m.actions||[]).map((a,j)=>actionCard(a,i,j)).join('')}</div></div>`).join('');
   if(chatBusy)h+=`<div class="muted" style="margin:6px 2px">考え中…</div>`;
   h+=`</div><div class="chips" style="flex-wrap:wrap;margin-top:10px">${SUGGEST.map(q=>`<button class="chip" onclick="askAi('${q}')">${esc(q)}</button>`).join('')}</div>`;
   h+=`<div style="display:flex;gap:6px;margin-top:6px"><textarea class="fi" id="aiIn" rows="2" placeholder="質問を入力" style="flex:1;resize:none"></textarea><button class="btn btn-pink" onclick="askAi()" ${chatBusy?'disabled':''}>送信</button></div>
@@ -546,17 +550,61 @@ async function askAi(q){
   if(!cfg.hasAiKey){toast('設定タブでAIのAPIキーを登録してください');return;}
   chat.push({role:'user',content:q});chatBusy=true;saveChat();renderAi();
   try{
-    const r=await gasPost('chat',{messages:chat.slice(-10),context:buildContext()});
-    chat.push({role:'assistant',content:r.text||'（回答が空でした）'});cfg.aiUsed=r.used;
+    const msgs=chat.slice(-10).map(m=>({role:m.role,content:(m.content||'')+(m.actions&&m.actions.length?'\n'+m.actions.map(a=>`［提案: ${actionText(a)}（${a.state==='done'?'登録済み':a.state==='cancel'?'取りやめ':'未確認'}）］`).join('\n'):'')})).filter(m=>m.content);
+    while(msgs.length&&msgs[0].role!=='user')msgs.shift();
+    const r=await gasPost('chat',{messages:msgs,context:buildContext()});
+    const acts=(r.actions||[]).map(a=>({tool:a.tool,input:a.input,state:'pending'}));
+    chat.push({role:'assistant',content:r.text||(acts.length?'':'（回答が空でした）'),actions:acts});cfg.aiUsed=r.used;
   }catch(e){chat.push({role:'assistant',content:'⚠️ '+e.message});}
   chatBusy=false;saveChat();renderAi();
+}
+// ── AIの「提案」：確認ボタンを押したときだけ登録する ──
+const nmIds=arr=>(arr||[]).map(n=>memberByAlias(n)).filter(Boolean).map(m=>m.id);
+function actionText(a){
+  const i=a.input||{},e=i.event_id?evById(i.event_id):null,en=e?`${fmtDate(e.date)} ${e.name}`:'';
+  if(a.tool==='add_expense')return `${i.personal?'個人の支出':'割り勘'}「${i.name}」${yen(i.amount)}${i.qty>1?`（${i.qty}枚）`:''}／${i.payer}が支払い${i.personal?'':' → '+(i.targets||[]).join('・')}${en?'／'+en:''}`;
+  if(a.tool==='add_deadline')return `締切「${i.label}」${i.date}${i.time?' '+i.time:''}${en?'／'+en:''}${i.members&&i.members.length?'／'+i.members.join('・'):''}`;
+  if(a.tool==='set_attendance')return `${(i.members||[]).join('・')}を「${i.attend?'行く':'行かない'}」に${en?'／'+en:''}`;
+  return a.tool;
+}
+function actionCard(a,i,j){
+  const st=a.state==='done'?'<span class="tag t-green">登録しました</span>':a.state==='cancel'?'<span class="tag">取りやめ</span>':a.state==='error'?`<span class="tag t-red">${esc(a.err||'登録できませんでした')}</span>`:
+    `<span style="display:flex;gap:6px"><button class="btn btn-sm btn-pink" onclick="applyAction(${i},${j})">追加する</button><button class="btn btn-sm" onclick="chat[${i}].actions[${j}].state='cancel';saveChat();renderAi()">やめる</button></span>`;
+  const icon={add_expense:'💴',add_deadline:'⏰',set_attendance:'🙋'}[a.tool]||'📝';
+  return `<div class="card" style="margin:6px 0 0;padding:10px 12px;border-color:var(--pink)"><div style="font-size:13px;line-height:1.6;margin-bottom:8px">${icon} ${esc(actionText(a))}</div>${st}</div>`;
+}
+function applyAction(i,j){
+  const a=chat[i].actions[j],inp=a.input||{};
+  const fail=m=>{a.state='error';a.err=m;saveChat();renderAi();toast(m);};
+  const e=inp.event_id?evById(inp.event_id):null;
+  if(inp.event_id&&!e)return fail('イベントが見つかりません');
+  if(a.tool==='add_expense'){
+    const payer=memberByAlias(inp.payer),amount=Math.round(+inp.amount||0);
+    if(!payer||amount<=0||!inp.name)return fail('払った人か金額が分かりません');
+    const cat=inp.category||(inp.item&&presetOf(inp.item)?presetOf(inp.item).cat:'');
+    if(inp.personal){
+      db.warikan.push({id:'pv-'+uid(),eventId:e?e.id:'',name:inp.name,amount,payer:payer.id,targets:[payer.id],personal:true,cat,date:e?'':(inp.date||todayStr()),item:inp.item||'',unit:Math.round(amount/(+inp.qty||1)),qty:+inp.qty||1,note:'AIで追加'});
+      if(e){e.attend=e.attend||{};e.attend[payer.id]=true;}
+    }else{
+      const t=nmIds(inp.targets);if(!e)return fail('割り勘はイベントを決めてください');if(!t.length)return fail('割り勘する人が分かりません');
+      db.warikan.push({id:'wk-'+uid(),eventId:e.id,name:inp.name,amount,payer:payer.id,targets:t,date:todayStr(),cat,note:'AIで追加'});
+      e.attend=e.attend||{};t.concat([payer.id]).forEach(m=>e.attend[m]=true);if(e.settled)e.settled=false;
+    }
+  }else if(a.tool==='add_deadline'){
+    if(!e||!/^\d{4}-\d{2}-\d{2}$/.test(inp.date||''))return fail('イベントか日付が分かりません');
+    e.deadlines=e.deadlines||[];e.deadlines.push({id:'dl-'+uid(),label:inp.label||'締切',date:inp.date,time:inp.time||'',members:nmIds(inp.members)});
+  }else if(a.tool==='set_attendance'){
+    const ids=nmIds(inp.members);if(!e||!ids.length)return fail('イベントか人が分かりません');
+    e.attend=e.attend||{};ids.forEach(m=>{if(inp.attend)e.attend[m]=true;else delete e.attend[m];});
+  }else return fail('未対応の操作です');
+  a.state='done';saveChat();save();toast('登録しました');
 }
 /** AIに渡すデータ（アプリが計算済みの値をそのまま渡すので、画面の数字と一致する） */
 function buildContext(){
   const t=todayStr(),nm=id=>member(id).name,r=n=>Math.round(n||0);
   const att=db.events.filter(isAtt).sort((a,b)=>a.date.localeCompare(b.date));
   const per=(e,f)=>{const o={};attendees(e).forEach(mid=>{const v=f(mid);if(v)o[nm(mid)]=v;});return o;};
-  const events=att.map(e=>{const ex=expOf(e),b=balances(ex);return{日付:e.date,名前:e.name,会場:e.venue||undefined,種類:e.type,主催:isHosted(e)||undefined,タグ:e.tags||undefined,
+  const events=att.map(e=>{const ex=expOf(e),b=balances(ex);return{id:e.id,日付:e.date,名前:e.name,会場:e.venue||undefined,種類:e.type,主催:isHosted(e)||undefined,タグ:e.tags||undefined,
     参加:attendees(e).map(nm),終了:e.date<=t,精算:sharedOf(e).length?(e.settled?'済':'未'):undefined,
     支出合計:r(ex.reduce((s,w)=>s+(+w.amount||0),0))||undefined,負担:per(e,mid=>r(b.share[mid])),
     推定チケット代:per(e,mid=>r(estTicket(e,mid))),移動km:per(e,mid=>r(memberKm(e,mid))),移動手段:per(e,mid=>MODES.some(x=>x[0]===travelOf(e,mid).mode)?modeLabel(travelOf(e,mid).mode):''),
@@ -573,10 +621,10 @@ function buildContext(){
         スペースメイク回:goods.filter(w=>w.item==='spacemake').reduce((s,w)=>s+qtyOf(w),0)};});
   });
   const personal=db.warikan.filter(w=>w.personal&&!w.eventId).map(w=>`${whenLabel(w)} ${nm(w.payer)} ${rawName(w)}${w.qty>1?' ×'+w.qty:''} ${r(w.amount)}円`);
-  const upcoming=db.events.filter(e=>e.date>=t&&e.date<=shiftDate(t,120)).sort((a,b)=>a.date.localeCompare(b.date)).map(e=>`${e.date} ${e.name}${e.venue?' @'+e.venue:''}（${e.kind||e.type}${e.tags?'・'+e.tags:''}）${isAtt(e)?' 参加予定:'+attendees(e).map(nm).join('・'):''}${e.ticket?' 料金:'+e.ticket.tiers.map(x=>x.label+x.price+'円').join('/'):''}`);
+  const upcoming=db.events.filter(e=>e.date>=shiftDate(t,-45)&&e.date<=shiftDate(t,120)).sort((a,b)=>a.date.localeCompare(b.date)).map(e=>`id=${e.id} | ${e.date} ${e.name}${e.venue?' @'+e.venue:''}（${e.kind||e.type}${e.tags?'・'+e.tags:''}）${isAtt(e)?' 参加予定:'+attendees(e).map(nm).join('・'):''}${e.ticket?' 料金:'+e.ticket.tiers.map(x=>x.label+x.price+'円').join('/'):''}${(e.deadlines||[]).filter(d=>!d.done).map(d=>` 締切:${d.label} ${d.date}${d.time?' '+d.time:''}`).join('')}`);
   const un=transfers(balances(unsettledExp()).bal).map(x=>`${nm(x.from)}→${nm(x.to)} ${x.amount}円`);
   const groupStats={};db.events.filter(e=>e.date<=t).forEach(e=>{const y=yearOf(e.date);groupStats[y]=groupStats[y]||{};groupStats[y][e.kind||e.type]=(groupStats[y][e.kind||e.type]||0)+1;});
-  return JSON.stringify({今日:t,拠点:cfg.base,メンバー:cfg.members.map(m=>m.name),集計:summary,未精算の送金:un.length?un:'なし',参加したイベント:events,イベントなしの個人支出:personal,今後120日の予定:upcoming,高嶺のなでしこの年別イベント数:groupStats});
+  return JSON.stringify({今日:t,話している人:getMe()?member(getMe()).name:'不明（聞いてください）',拠点:cfg.base,メンバー:cfg.members.map(m=>m.name),定価:PRESETS.map(p=>`${p.k}=${p.label} ${p.unit}円`),集計:summary,未精算の送金:un.length?un:'なし',参加したイベント:events,イベントなしの個人支出:personal,予定一覧_45日前から120日後:upcoming,高嶺のなでしこの年別イベント数:groupStats});
 }
 
 function renderSet(){
@@ -589,12 +637,16 @@ function renderSet(){
   h+=`<div class="sec">メンバー</div><div class="card">${cfg.members.map((m,i)=>`<div class="fg" style="display:flex;gap:8px;align-items:center;margin-bottom:4px"><input class="fi" style="flex:1" value="${esc(m.name)}" onchange="cfg.members[${i}].name=this.value"><div class="toggles">${PALETTE.map(c=>`<button class="tg" style="width:26px;height:26px;padding:0;background:${c};${m.color===c?'outline:3px solid #1e293b33':''}" onclick="cfg.members[${i}].color='${c}';renderSet()"></button>`).join('')}</div></div><div class="fg"><input class="fi" style="font-size:13px" placeholder="Walicaでの呼び名（カンマ区切り）" value="${esc(aliasesOf(m).filter(a=>a!==m.name).join(', '))}" onchange="cfg.members[${i}].aliases=this.value.split(/[,、]/).map(x=>x.trim()).filter(Boolean)"></div>`).join('')}
     <div class="muted" style="margin-bottom:8px">下の欄はWalicaでの呼び名です（取り込みのときに使います）。</div>
     <button class="btn btn-full" onclick="saveMembers()">メンバーを保存</button></div>`;
+  const es=cfg.emailSet||{};
+  h+=`<div class="sec">締切のメール通知</div><div class="card"><div class="muted" style="margin-bottom:8px;line-height:1.6">締切の3日前・前日・当日の朝8時台に、対象の人へメールします。${cfg.reminderOn===false?'<br><b style="color:var(--red)">⚠️ 通知の仕組みがまだ動いていません（管理者がGASで setupReminders を1回実行）</b>':''}</div>
+    ${cfg.members.map(m=>`<div class="fg"><div class="fl">${esc(m.name)}${es[m.id]?` <span class="muted">（登録済み: ${esc(es[m.id])}）</span>`:''}</div><input class="fi mailIn" data-id="${m.id}" type="email" autocomplete="off" placeholder="${es[m.id]?'変えるときだけ入力（消すときは - ）':'メールアドレス'}"></div>`).join('')}
+    <button class="btn btn-full" onclick="saveEmails()">メールを保存</button><div class="muted" style="margin-top:8px">アドレスは共有データ側にだけ保存され、アプリには伏せ字でしか表示されません。</div></div>`;
   h+=`<div class="sec">AIチャット</div><div class="card"><div style="margin-bottom:8px">${cfg.hasAiKey?'✅ APIキー登録済み':'未登録'} <span class="muted">${cfg.aiLimit?`（今日 ${cfg.aiUsed||0}/${cfg.aiLimit}回）`:''}</span></div>
     <div class="fg"><input class="fi" id="aiKeyIn" type="password" autocomplete="off" placeholder="sk-ant-…（入れ替えるときだけ入力）"></div><button class="btn btn-full" onclick="saveAiKey()">APIキーを保存</button>
     <div class="muted" style="margin-top:8px;line-height:1.6">キーは共有データ側（GAS）にだけ保存され、スマホやリンクには残りません。1人が登録すれば全員使えます。使うモデルは一番安いClaude Haikuです。</div></div>`;
   h+=`<div class="sec">予定の取り込み</div><div class="card"><div class="muted" style="margin-bottom:8px">高嶺のなでしこの予定は「たかねこの」のカレンダーから自動で取り込みます（6時間おき）。</div><button class="btn btn-full" onclick="refreshSchedule()">今すぐ最新にする</button></div>`;
   h+=`<div class="sec">アプリ</div><div class="card"><button class="btn btn-pink btn-full" id="installBtn" style="display:${installPrompt?'flex':'none'};margin-bottom:8px" onclick="installApp()">📲 アプリをインストール</button><div class="muted">Android：Chromeの「⋮」→「アプリをインストール」<br>iPhone：Safariの共有ボタン →「ホーム画面に追加」</div></div>
-    <div class="muted" style="text-align:center;margin:16px 0">推し活マネージャー v6.5</div>`;
+    <div class="muted" style="text-align:center;margin:16px 0">推し活マネージャー v6.6</div>`;
   $('p-set').innerHTML=h;
 }
 function copyInvite(){const link=location.origin+location.pathname+'?'+new URLSearchParams({g:btoa(cfg.gasUrl)});navigator.clipboard.writeText(link).then(()=>toast('招待リンクをコピーしました'));}
@@ -603,6 +655,8 @@ async function saveBase(){
   try{await gasPost('saveCfg',{base:v});cfg.base=v;saveCfgLocal();toast('距離を計算し直しています…');await gasPost('distances',{limit:12,reset:true});await syncNow(true);fillDistances();}catch(e){toast('保存できませんでした: '+e.message);}
 }
 async function saveAiKey(){const k=($('aiKeyIn').value||'').trim();if(!k)return;try{await gasPost('setAiKey',{apiKey:k});cfg.hasAiKey=true;renderSet();renderAi();toast('APIキーを保存しました');}catch(e){toast('保存できませんでした: '+e.message);}}
+async function saveEmails(){const emails={};document.querySelectorAll('.mailIn').forEach(i=>{const v=i.value.trim();if(v)emails[i.dataset.id]=v==='-'?'':v;});if(!Object.keys(emails).length){toast('アドレスを入れてください');return;}
+  try{const r=await gasPost('saveCfg',{emails});cfg.emailSet=r.cfg.emailSet;cfg.reminderOn=r.cfg.reminderOn;renderSet();toast('保存しました');}catch(e){toast('保存できませんでした: '+e.message);}}
 async function saveMembers(){try{await gasPost('saveCfg',{members:cfg.members});saveCfgLocal();render();toast('保存しました');}catch(e){toast('保存できませんでした: '+e.message);}}
 async function refreshSchedule(){try{toast('取り込み中…');const r=await gasPost('refreshSchedule');await syncNow(true);toast(`取り込みました（新規 ${r.added}件・更新 ${r.updated}件）`);}catch(e){toast('取り込めませんでした: '+e.message);}}
 
@@ -640,6 +694,10 @@ function openEvent(id){
         <span class="r">${p.status==='estimate'?yen(p.amount):'—'}</span></div>`;}).join('');
     h+=`</div><div class="muted" style="margin:-4px 2px 10px">割り勘や自分の支出にチケット代がない人の分を、ここで数えます${e.ticket&&e.ticket.parts>1?'（2部制：両方行った人は2枚）':''}。ドリンク代は含みません。</div>`;
   }
+  const dls=(e.deadlines||[]).slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  h+=`<div class="sec" style="margin-top:6px">締切 <button class="btn btn-sm" onclick="openDeadline('${e.id}')">＋締切</button></div>`;
+  h+=dls.length?`<div class="card" style="padding:6px 12px">${dls.map(d=>`<div class="row"><span style="min-width:0;${d.done?'opacity:.5;text-decoration:line-through':''}"><b>${esc(d.label)}</b> ${dlBadge(d)}<br><span class="muted">${fmtDate(d.date)}${d.time?' '+esc(d.time):''}${d.members&&d.members.length?'・'+d.members.map(x=>esc(member(x).name)).join('・'):''}</span></span><span style="display:flex;gap:4px"><button class="btn btn-sm ${d.done?'':'btn-pink'}" onclick="toggleDl('${e.id}','${d.id}')">${d.done?'戻す':'済'}</button><button class="btn btn-sm" onclick="delDl('${e.id}','${d.id}')">✕</button></span></div>`).join('')}</div>`
+    :`<div class="muted" style="margin:-2px 2px 10px">チケットの申込・入金の締切を入れると、3日前・前日・当日の朝にメールでお知らせします。</div>`;
   h+=`<div class="sec" style="margin-top:6px">お金（${list.length}件 ${yen(sum)}）<span><button class="btn btn-sm" onclick="openExpense(null,'${e.id}','personal')">＋自分の分</button> <button class="btn btn-sm btn-pink" onclick="openExpense(null,'${e.id}')">＋割り勘</button></span></div>`;
   if(list.length){
     h+=`<div class="card" style="padding:8px 12px">${list.map(w=>`<div class="row" onclick="openExpense('${w.id}')"><span style="min-width:0"><span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${w.personal?'<span class="tag t-blue" style="margin-right:4px">個人</span>':''}${esc(rawName(w))}</span><span class="muted">${w.personal?esc(member(w.payer).name)+'の支出・'+esc(catOf(w).k):esc(member(w.payer).name)+'が立替 → '+(w.targets||[]).map(id=>esc(member(id).name)).join('・')}</span></span><span class="r">${yen(w.amount)}</span></div>`).join('')}</div>`;
@@ -651,6 +709,27 @@ function openEvent(id){
   openSheet(h);
 }
 function toggleAttend(id,mid){const e=evById(id);e.attend=e.attend||{};if(e.attend[mid])delete e.attend[mid];else e.attend[mid]=true;save();openEvent(id);if(isAtt(e)&&e.km==null)setTimeout(fillDistances,800);}
+const dlDays=d=>Math.round((new Date(d.date+'T00:00:00')-new Date(todayStr()+'T00:00:00'))/86400000);
+function dlBadge(d){if(d.done)return'<span class="tag t-green">済</span>';const n=dlDays(d);return n<0?'<span class="tag">過ぎました</span>':n===0?'<span class="tag t-red">今日</span>':n<=3?`<span class="tag t-red">あと${n}日</span>`:`<span class="tag t-amber">あと${n}日</span>`;}
+const DL_LABELS=['申込締切','入金締切','抽選結果発表','一般発売','発券開始'];
+function openDeadline(eid){
+  const e=evById(eid),def=attendees(e);
+  openSheet(`<h2>締切を追加</h2><p class="muted" style="margin-bottom:10px">${esc(fmtDate(e.date)+' '+e.name)}</p>
+    <div class="chips" style="flex-wrap:wrap;margin-bottom:8px">${DL_LABELS.map(l=>`<button class="chip" onclick="$('dlLabel').value='${l}';document.querySelectorAll('.sheet .chip').forEach(c=>c.classList.toggle('on',c.textContent==='${l}'))">${l}</button>`).join('')}</div>
+    <div class="fg"><div class="fl">名前</div><input class="fi" id="dlLabel" placeholder="例: 最速先行 申込締切"></div>
+    <div style="display:flex;gap:8px"><div class="fg" style="flex:2"><div class="fl">日付</div><input class="fi" id="dlDate" type="date"></div><div class="fg" style="flex:1"><div class="fl">時刻</div><input class="fi" id="dlTime" type="time"></div></div>
+    <div class="fg"><div class="fl">知らせる人（選ばないと参加予定の人、いなければ全員）</div><div class="toggles" id="dlWho">${cfg.members.map(m=>`<button class="tg ${def.includes(m.id)?'on':''}" data-id="${m.id}" onclick="this.classList.toggle('on')">${esc(m.name)}</button>`).join('')}</div></div>
+    <button class="btn btn-pink btn-full" onclick="saveDeadline('${eid}')">追加</button>`);
+}
+function saveDeadline(eid){
+  const e=evById(eid),label=$('dlLabel').value.trim(),date=$('dlDate').value;
+  if(!label||!date){toast('名前と日付を入れてください');return;}
+  e.deadlines=e.deadlines||[];e.deadlines.push({id:'dl-'+uid(),label,date,time:$('dlTime').value||'',members:[...document.querySelectorAll('#dlWho .tg.on')].map(b=>b.dataset.id)});
+  save();openEvent(eid);toast('締切を追加しました');
+}
+function toggleDl(eid,did){const d=(evById(eid).deadlines||[]).find(x=>x.id===did);if(!d)return;d.done=!d.done;save();if($('sheetBg').classList.contains('show'))openEvent(eid);}
+function delDl(eid,did){if(!confirm('この締切を消しますか？'))return;const e=evById(eid);e.deadlines=(e.deadlines||[]).filter(x=>x.id!==did);save();openEvent(eid);}
+const upcomingDeadlines=()=>db.events.flatMap(e=>(e.deadlines||[]).filter(d=>!d.done&&dlDays(d)>=0&&dlDays(d)<=30).map(d=>({e,d}))).sort((a,b)=>(a.d.date+a.d.time).localeCompare(b.d.date+b.d.time));
 function setEv(id,k,v){const e=evById(id);e[k]=v;save();}
 function setTicket(id,mid,k,v){const e=evById(id);e.ticketBy=e.ticketBy||{};const t={...(e.ticketBy[mid]||{})};
   if(k==='tier'){if(v==='none'){t.none=true;}else{delete t.none;t.tier=+v;delete t.price;}}
