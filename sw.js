@@ -1,6 +1,6 @@
 /* アプリ本体だけをキャッシュする（データの通信はキャッシュしない）。
    先にネットを見て、つながらないときだけキャッシュを使うので、更新はすぐ反映される */
-const CACHE = 'oshikatsu-v10';
+const CACHE = 'oshikatsu-v12';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
