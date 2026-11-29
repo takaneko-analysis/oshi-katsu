@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="推し活">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#c94b7b">
+<meta name="theme-color" content="#fff5f8">
 <meta name="robots" content="noindex, nofollow">
 <title>推し活マネージャー｜高嶺のなでしこ</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -85,17 +85,72 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
 .toast.show{opacity:1}
 .muted{color:var(--muted);font-size:12px}
 a{color:var(--blue)}
+
+/* ═══ v7 たかねこ色デザイン ═══ */
+:root{--pink:#e0528a;--pink-light:#fde7f0;--pink-dark:#a52d5e;--bg:#fff5f8;--border:#f4e2ea;--text:#2d1c25;--muted:#8c7581;
+  --r:18px;--rs:12px;--shadow:0 1px 2px rgba(150,40,85,.05),0 6px 18px rgba(150,40,85,.07)}
+body{background:var(--bg)}
+.hdr{background:rgba(255,245,248,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:none}
+.hdr h1{font-size:17px;display:flex;align-items:center;gap:8px}
+.logo{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,#f78fb8,#e0528a);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.ibtn{width:38px;height:38px;border-radius:12px;border:none;background:#fff;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.ibtn svg{width:20px;height:20px}
+.card,.ev,.tile{border:none;box-shadow:var(--shadow)}
+.card{border-radius:var(--r)}
+.sec{font-size:15px;color:var(--text);margin:22px 2px 10px}
+.sec .btn-sm{font-size:11px}
+.nav{border-top:none;box-shadow:0 -6px 24px rgba(150,40,85,.08)}
+.nav button{gap:3px}.nav button svg{padding:3px 0;width:52px;height:30px;border-radius:999px;transition:background .15s}
+.nav button.on svg{background:var(--pink-light)}
+.ev{border-radius:16px}.ev.att{border-left:none}
+.ev-d{background:var(--pink-light);color:var(--pink-dark);border-radius:12px;padding:5px 0}.ev-d span{color:var(--pink-dark)}
+.ev.past .ev-d{background:#f3eef1;color:var(--muted)}
+.btn{border-radius:999px}.btn-sm{padding:6px 13px}
+.chip{border:none;background:#fff;box-shadow:var(--shadow)}
+.tile{border-radius:16px;padding:13px 14px}.tile .v{font-size:20px}
+.fab{background:linear-gradient(135deg,#f472a8,#e0528a)}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#f77fb0 0%,#e0528a 55%,#c23a70 100%);color:#fff;border-radius:24px;padding:18px 18px 16px;margin-bottom:14px;box-shadow:0 12px 28px rgba(224,82,138,.32)}
+.hero:before,.hero:after{content:'';position:absolute;border-radius:50%;background:rgba(255,255,255,.13)}
+.hero:before{width:170px;height:170px;right:-50px;top:-60px}.hero:after{width:90px;height:90px;right:60px;bottom:-40px}
+.hero .k{font-size:12px;font-weight:700;opacity:.9}.hero .cd{font-size:34px;font-weight:900;line-height:1.1;margin:4px 0 6px;letter-spacing:.5px}
+.hero .cd small{font-size:15px;font-weight:800;margin-left:2px}
+.hero .n{font-size:16px;font-weight:800;line-height:1.35}.hero .s{font-size:12px;opacity:.92;margin-top:3px}
+.hero .ft{display:flex;align-items:center;gap:8px;margin-top:12px;position:relative;z-index:1}
+.hero .dot{border:2px solid #fff;width:24px;height:24px}
+.hero .bdg{margin-left:auto;background:rgba(255,255,255,.22);padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800}
+.lk{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 6px}
+.lk a{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--text);text-decoration:none}
+.lk i{width:54px;height:54px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:22px;font-weight:900;color:#fff;box-shadow:var(--shadow)}
+.mstrip{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 6px;margin:0 -2px}
+.mems{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px}
+.mem{text-align:center;font-size:12px;font-weight:700;flex-shrink:0;width:62px}
+.mem b{display:flex;width:56px;height:56px;margin:0 auto 5px;border-radius:50%;align-items:center;justify-content:center;font-size:19px;font-weight:900;border:3px solid #fff;box-shadow:var(--shadow)}
+.mem small{display:block;font-size:10px;color:var(--pink-dark);font-weight:800}
+.seg{display:flex;background:#f6e3ec;border-radius:999px;padding:4px;margin-bottom:12px}
+.seg button{flex:1;border:none;background:none;padding:8px;border-radius:999px;font-weight:800;font-size:13px;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--pink-dark);box-shadow:var(--shadow)}
+.nw{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--border);text-decoration:none;color:var(--text)}
+.nw:last-child{border-bottom:none}.nw time{font-size:11px;color:var(--pink-dark);font-weight:800;white-space:nowrap;padding-top:2px}
+.nw span{font-size:13px;line-height:1.5;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.bday{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:10px 12px;box-shadow:var(--shadow);margin-bottom:10px}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sns{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.cal .c{border:none;background:#fff7fa;min-height:44px}.cal .c.t{background:var(--pink-light);box-shadow:none;color:var(--pink-dark);font-weight:900}.cal .c.sel{background:var(--pink);color:#fff}.cal .c.sel i{background:#fff}
+a.btn{text-decoration:none;color:var(--text)}
+.sns a{padding:9px 16px;border-radius:999px;color:#fff;font-weight:800;font-size:13px;text-decoration:none}
 </style>
 </head>
 <body>
 <header class="hdr">
-  <h1>推し活マネージャー<small>高嶺のなでしこ</small></h1>
+  <h1><span class="logo">✿</span>たかねこ推し活</h1>
   <button class="pill" id="syncPill" onclick="syncNow(true)" style="display:none"></button>
+  <button class="ibtn" onclick="go('set')" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
 </header>
 
 <main class="main">
   <section class="panel on" id="p-home"></section>
   <section class="panel" id="p-cal"></section>
+  <section class="panel" id="p-tk"></section>
   <section class="panel" id="p-pay"></section>
   <section class="panel" id="p-stat"></section>
   <section class="panel" id="p-ai"></section>
@@ -107,10 +162,9 @@ a{color:var(--blue)}
 <nav class="nav" id="nav">
   <button class="on" data-p="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>ホーム</button>
   <button data-p="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 9.5h18M8 3v3M16 3v3"/></svg>予定</button>
-  <button data-p="pay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>精算</button>
-  <button data-p="stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>集計</button>
+  <button data-p="tk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>たかねこ</button>
+  <button data-p="money"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/></svg>お金</button>
   <button data-p="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01" stroke-width="2.6" stroke-linecap="round"/></svg>AI</button>
-  <button data-p="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>設定</button>
 </nav>
 
 <div class="sheet-bg" id="sheetBg"><div class="sheet" id="sheet"></div></div>
@@ -298,6 +352,7 @@ async function boot(){
   if(!cfg.gasUrl){checkSharedCsv();return;}
   try{const c=await gasPost('loadCfg');if(c.cfg.members&&c.cfg.members.length)cfg.members=c.cfg.members;cfg.base=c.cfg.base||cfg.base;cfg.hasAiKey=!!c.cfg.hasAiKey;cfg.aiLimit=c.cfg.aiLimit;cfg.aiUsed=c.cfg.aiUsed;cfg.emailSet=c.cfg.emailSet||{};cfg.reminderOn=c.cfg.reminderOn;saveCfgLocal();renderAi();renderSet();}catch(e){lastErr=e.message;}
   await syncNow();
+  loadNews();
   checkSharedCsv();
   fillDistances();
 }
@@ -351,7 +406,7 @@ const yearOf=s=>s?s.slice(0,4):'';
 
 // ════════ 画面 ════════
 function render(){
-  renderHome();renderCal();renderPay();renderStat();renderAi();renderSet();
+  renderHome();renderCal();renderTk();renderPay();renderStat();renderAi();renderSet();
   $('fab').classList.toggle('show',['pay','home','stat'].includes(ui.tab));
 }
 function evRow(e){
@@ -365,28 +420,92 @@ function evRow(e){
 }
 function typeTag(e){const m={'ライブ':'t-pink','リリイベ':'t-blue','特典会':'t-green'};return `<span class="tag ${m[e.type]||''}">${esc(e.type||'その他')}</span>`;}
 
+// ════════ たかねこ（公式情報） ════════
+// メンバーのカラー・誕生日・SNSは公式サイトのメンバーページなどから（変わったらここを直す）
+const TK_MEMBERS=[
+  {id:'nao',name:'城月菜央',kana:'きづき なお',short:'菜央',color:'#f2c200',ink:'#5c4a00',bd:'2003-12-25',x:'nao_kizuki',ig:'nao_kizuki_',tt:'nao_kizuki'},
+  {id:'su',name:'涼海すう',kana:'すずみ すう',short:'すう',color:'#4fc3f7',ink:'#064a6b',bd:'2007-08-22',x:'su_suzumi_',ig:'su_suzumi_',tt:'suu._.suu'},
+  {id:'momoko',name:'橋本桃呼',kana:'はしもと ももこ',short:'桃呼',color:'#e4007f',ink:'#fff',bd:'2003-06-28',x:'MomokoHashimoto',ig:'momoko__3628',tt:'momoko_hashimoto'},
+  {id:'saara',name:'葉月紗蘭',kana:'はづき さあら',short:'紗蘭',color:'#ffffff',ink:'#8c7581',bd:'2007-03-03',x:'saara_hazuki',ig:'saara_hazuki',tt:'saara_hazuki'},
+  {id:'erisa',name:'東山恵里沙',kana:'ひがしやま えりさ',short:'恵里沙',color:'#ff8a1f',ink:'#fff',bd:'2006-05-28',x:'erisahigasiyama',ig:'erisa_higashiyama',tt:'erisahigasiyama'},
+  {id:'hina',name:'日向端ひな',kana:'ひなはた ひな',short:'ひな',color:'#9b5de5',ink:'#fff',bd:'2002-10-30',x:'hina_hinahata',ig:'hinatama18',tt:'hinatam_18'},
+  {id:'momona',name:'松本ももな',kana:'まつもと ももな',short:'ももな',color:'#f8a5c2',ink:'#7a1f45',bd:'2002-10-12',x:'momonamatsumoto',ig:'momona.1012',tt:'momona.1012'},
+  {id:'himeri',name:'籾山ひめり',kana:'もみやま ひめり',short:'ひめり',color:'#2f6fe0',ink:'#fff',bd:'2004-03-22',x:'himeri_momiyama',ig:'momichan_hime',tt:'momichan_hime',note:'キャプテン'},
+];
+const TK_LINKS=[
+  ['公式','https://takanenonadeshiko.jp/','✿','linear-gradient(135deg,#f78fb8,#e0528a)'],
+  ['X','https://x.com/takanenofficial','𝕏','#111'],
+  ['YouTube','https://www.youtube.com/channel/UCoR4zZDvWvUIqgEWz4HS-sA','▶','#ff0033'],
+  ['TikTok','https://www.tiktok.com/@takanenofficial','♪','linear-gradient(135deg,#25f4ee,#111 45%,#fe2c55)'],
+  ['Instagram','https://www.instagram.com/takanenofficial/','◎','linear-gradient(135deg,#feda75,#d62976 50%,#4f5bd5)'],
+  ['FC','https://takanekofc.com/','♡','linear-gradient(135deg,#ffb3cf,#ff6fa3)'],
+  ['ショップ','https://takanenonadeshiko-ec.com/','🛍','linear-gradient(135deg,#ffd27a,#ff9f43)'],
+  ['分析','https://takaneko-analyzer.web.app/','📊','linear-gradient(135deg,#8ec5ff,#4f7cff)'],
+];
+const linksHtml=list=>`<div class="lk">${list.map(([k,u,ic,bg])=>`<a href="${u}" target="_blank" rel="noopener"><i style="background:${bg}">${ic}</i>${k}</a>`).join('')}</div>`;
+function nextBday(bd){
+  const t=new Date(todayStr()+'T00:00:00'),[y,m,d]=bd.split('-').map(Number);
+  let n=new Date(t.getFullYear(),m-1,d);if(n<t)n=new Date(t.getFullYear()+1,m-1,d);
+  return{days:Math.round((n-t)/86400000),age:n.getFullYear()-y,m,d};
+}
+const tkAvatar=(m,size)=>`<b style="background:${m.color};color:${m.ink};${size?`width:${size}px;height:${size}px;font-size:${Math.round(size/2.6)}px`:''}${m.color==='#ffffff'?';border-color:#f1d7e3':''}">${esc(m.short.slice(0,1))}</b>`;
+let news=[];try{news=JSON.parse(localStorage.getItem('oshi_news')||'[]');}catch(e){}
+async function loadNews(){
+  if(!cfg.gasUrl)return;
+  try{const r=await gasPost('news');if(r.items&&r.items.length){news=r.items;try{localStorage.setItem('oshi_news',JSON.stringify(news));}catch(e){}renderHome();renderTk();}}catch(e){}
+}
+const newsRow=n=>`<a class="nw" href="${esc(n.link)}" target="_blank" rel="noopener"><time>${esc(n.date.slice(5,10).replace('-','/'))}</time><span>${esc(n.title)}</span></a>`;
+function segHtml(cur){return `<div class="seg"><button class="${cur==='pay'?'on':''}" onclick="go('pay')">精算</button><button class="${cur==='stat'?'on':''}" onclick="go('stat')">集計</button></div>`;}
+
 function renderHome(){
   const t=todayStr(),up=db.events.filter(e=>e.date>=t).sort((a,b)=>a.date.localeCompare(b.date));
-  const mine=up.filter(isAtt),next=(mine.length?mine:up).slice(0,4);
+  const mine=up.filter(isAtt),hero=mine[0]||up[0];
   const u=balances(unsettledExp()),tr=transfers(u.bal);
   const y=String(new Date().getFullYear()),yExp=db.warikan.filter(w=>expYear(w)===y);
   const yEv=db.events.filter(e=>yearOf(e.date)===y&&e.date<=t&&isAtt(e));
   const yEst=yEv.reduce((s,e)=>s+cfg.members.reduce((a,m)=>a+estTicket(e,m.id),0),0);
-  const yKm=yEv.reduce((s,e)=>s+cfg.members.reduce((a,m)=>a+memberKm(e,m.id),0),0);
   let h='';
-  if(!cfg.gasUrl)h+=`<div class="banner"><b>⚠️ 共有データにつながっていません</b><br>この端末のデータは他のメンバーと共有されず、予定も自動で入りません。メンバーから届いた<b>招待リンク</b>を開いてください。</div>`;
-  const dl=upcomingDeadlines();
-  if(dl.length)h+=`<div class="sec">近い締切</div><div class="card" style="padding:6px 12px">${dl.slice(0,5).map(({e,d})=>`<div class="row" onclick="openEvent('${e.id}')"><span style="min-width:0"><b>${esc(d.label)}</b> ${dlBadge(d)}<br><span class="muted" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${fmtDate(d.date)}${d.time?' '+esc(d.time):''}・${esc(e.name)}</span></span><button class="btn btn-sm btn-pink" onclick="event.stopPropagation();toggleDl('${e.id}','${d.id}')">済</button></div>`).join('')}</div>`;
-  h+=`<div class="sec">次の予定 <button class="btn btn-sm" onclick="go('cal')">カレンダー</button></div>`;
-  h+=next.length?next.map(evRow).join(''):`<div class="empty">今後の予定はまだありません<br>高嶺のなでしこのライブ・リリイベは自動で入ります</div>`;
-  if(up.length&&!mine.length)h+=`<div class="muted" style="margin:-2px 2px 8px">予定をタップして、行く人に印を付けてください</div>`;
-  h+=`<div class="sec">未精算 <button class="btn btn-sm" onclick="go('pay')">精算へ</button></div><div class="card">`;
-  h+=tr.length?tr.map(x=>`<div class="row"><span>${esc(member(x.from).name)} → ${esc(member(x.to).name)}</span><span class="r">${yen(x.amount)}</span></div>`).join(''):`<div class="muted">未精算はありません 🎉</div>`;
-  h+=`</div><div class="sec">${y}年のまとめ</div><div class="grid g3">
-    <div class="tile"><div class="v">${yEv.length}</div><div class="l">参加イベント</div></div>
-    <div class="tile"><div class="v">${yen(yExp.reduce((s,w)=>s+(+w.amount||0),0)+yEst)}</div><div class="l">3人の総支出</div></div>
-    <div class="tile"><div class="v">${km(yKm)}</div><div class="l">3人の移動距離（延べ）</div></div></div>`;
+  if(!cfg.gasUrl)h+=`<div class="banner"><b>共有データにつながっていません</b><br>メンバーから届いた招待リンクを開いてください。</div>`;
+  if(hero){
+    const n=dlDaysTo(hero.date),att=attendees(hero),dl=(hero.deadlines||[]).filter(d=>!d.done&&dlDays(d)>=0).sort((a,b)=>a.date.localeCompare(b.date))[0];
+    h+=`<div class="hero" onclick="openEvent('${hero.id}')"><div class="k">${isAtt(hero)?'次に行く':'次の'}${esc(hero.type||'予定')}</div>
+      <div class="cd">${n===0?'今日！':n===1?'明日！':`あと${n}<small>日</small>`}</div>
+      <div class="n">${esc(hero.name)}</div><div class="s">${fmtDate(hero.date)}${hero.venue?'・'+esc(hero.venue):''}</div>
+      <div class="ft">${att.length?memberDots(att):'<span style="font-size:12px;opacity:.9">タップして行く人を選ぶ</span>'}${dl?`<span class="bdg">⏰ ${esc(dl.label)} ${dlDays(dl)===0?'今日':'あと'+dlDays(dl)+'日'}</span>`:''}</div></div>`;
+  }
+  h+=linksHtml(TK_LINKS);
+  const bd=TK_MEMBERS.map(m=>({m,b:nextBday(m.bd)})).filter(x=>x.b.days<=30).sort((a,b)=>a.b.days-b.b.days);
+  if(bd.length)h+=`<div style="margin-top:16px">${bd.map(({m,b})=>`<div class="bday" onclick="openMember('${m.id}')"><span class="mem" style="width:auto">${tkAvatar(m,40)}</span><span style="flex:1"><b style="font-size:14px">${b.days===0?'🎂 今日は':'🎂 もうすぐ'}${esc(m.short)}の誕生日</b><br><span class="muted">${b.m}/${b.d}・${b.age}歳${b.days?'・あと'+b.days+'日':''}</span></span></div>`).join('')}</div>`;
+  const dlist=upcomingDeadlines();
+  if(dlist.length)h+=`<div class="sec">締切</div><div class="card" style="padding:4px 14px">${dlist.slice(0,4).map(({e,d})=>`<div class="row" onclick="openEvent('${e.id}')"><span style="min-width:0"><b>${esc(d.label)}</b> ${dlBadge(d)}<br><span class="muted" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.name)}</span></span><button class="btn btn-sm btn-pink" onclick="event.stopPropagation();toggleDl('${e.id}','${d.id}')">済</button></div>`).join('')}</div>`;
+  if(news.length)h+=`<div class="sec">公式のお知らせ <button class="btn btn-sm" onclick="go('tk')">もっと</button></div><div class="card" style="padding:2px 14px">${news.slice(0,3).map(newsRow).join('')}</div>`;
+  const next=(mine.length?mine:up).filter(e=>e!==hero).slice(0,3);
+  if(next.length)h+=`<div class="sec">この先の予定 <button class="btn btn-sm" onclick="go('cal')">カレンダー</button></div>`+next.map(evRow).join('');
+  h+=`<div class="sec">${y}年</div><div class="mini">
+    <div class="tile"><div class="l">参加</div><div class="v">${yEv.length}<span style="font-size:13px">回</span></div></div>
+    <div class="tile"><div class="l">3人の総支出</div><div class="v">${yen(yExp.reduce((s,w)=>s+(+w.amount||0),0)+yEst)}</div></div>
+    <div class="tile" onclick="go('pay')"><div class="l">未精算</div><div class="v" style="font-size:16px">${tr.length?tr.map(x=>`${esc(member(x.from).name.slice(0,1))}→${esc(member(x.to).name.slice(0,1))} ${yen(x.amount)}`).join('<br>'):'なし 🎉'}</div></div>
+    <div class="tile"><div class="l">移動距離（延べ）</div><div class="v">${km(yEv.reduce((s,e)=>s+cfg.members.reduce((a,m)=>a+memberKm(e,m.id),0),0))}</div></div></div>`;
   $('p-home').innerHTML=h;
+}
+const dlDaysTo=ds=>Math.round((new Date(ds+'T00:00:00')-new Date(todayStr()+'T00:00:00'))/86400000);
+
+function renderTk(){
+  const el=$('p-tk');if(!el)return;
+  let h=`<div class="sec" style="margin-top:4px">メンバー</div><div class="card"><div class="mems">${TK_MEMBERS.map(m=>{const b=nextBday(m.bd);return `<div class="mem" style="width:auto" onclick="openMember('${m.id}')">${tkAvatar(m)}${esc(m.short)}${b.days<=30?`<small>🎂あと${b.days}日</small>`:m.note?`<small>${esc(m.note)}</small>`:''}</div>`;}).join('')}</div></div>`;
+  h+=`<div class="sec">公式のお知らせ <a class="btn btn-sm" href="https://takanenonadeshiko.jp/news/" target="_blank" rel="noopener">公式で見る</a></div>`;
+  h+=news.length?`<div class="card" style="padding:2px 14px">${news.slice(0,15).map(newsRow).join('')}</div>`:`<div class="empty">お知らせを読み込み中です</div>`;
+  h+=`<div class="sec">リンク</div><div class="card">${linksHtml(TK_LINKS.concat([['スケジュール','https://takanenonadeshiko.jp/schedule/','📅','linear-gradient(135deg,#c7a8ff,#8b5cf6)'],['たかねこの','https://takanekofan.app/','🗓','linear-gradient(135deg,#9be7c4,#2bb673)']]))}</div>`;
+  el.innerHTML=h;
+}
+function openMember(id){
+  const m=TK_MEMBERS.find(x=>x.id===id);if(!m)return;const b=nextBday(m.bd);
+  const rel=news.filter(n=>n.title.includes(m.name.slice(0,2))||n.title.includes(m.short)).slice(0,5);
+  openSheet(`<div style="text-align:center;padding-top:4px"><div class="mem" style="width:auto">${tkAvatar(m,92)}</div>
+    <h2 style="padding:0;font-size:20px">${esc(m.name)}</h2><div class="muted">${esc(m.kana)}${m.note?'・'+esc(m.note):''}</div>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:12px"><span class="tag" style="background:${m.color};color:${m.ink};${m.color==='#ffffff'?'border:1px solid #f1d7e3':''}">メンバーカラー</span><span class="tag t-pink">🎂 ${b.m}/${b.d}（${b.days===0?'今日！':`あと${b.days}日で${b.age}歳`}）</span></div>
+    <div class="sns"><a style="background:#111" href="https://x.com/${m.x}" target="_blank" rel="noopener">𝕏</a><a style="background:linear-gradient(135deg,#feda75,#d62976 50%,#4f5bd5)" href="https://www.instagram.com/${m.ig}/" target="_blank" rel="noopener">Instagram</a><a style="background:#111" href="https://www.tiktok.com/@${m.tt}" target="_blank" rel="noopener">TikTok</a></div></div>
+    ${rel.length?`<div class="sec">関連するお知らせ</div><div class="card" style="padding:2px 14px">${rel.map(newsRow).join('')}</div>`:''}`);
 }
 
 function renderCal(){
@@ -422,7 +541,7 @@ function renderPay(){
   const reqs=(db.requests||[]).filter(r=>r.type==='walica').sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));
   const pend=reqs.filter(r=>r.status==='pending');
   let h=`<div class="card"><div style="font-weight:800;font-size:14px;margin-bottom:6px">📥 Walicaから取り込む</div>
-    <div class="muted" style="margin-bottom:8px;line-height:1.6">WalicaのURLを貼るだけでOK。Claudeが毎晩Walicaを開いて読み取り、イベントにひも付けて登録します（パソコンが起動している日）。</div>
+    <div class="muted" style="margin-bottom:8px;line-height:1.6">URLを貼ると、今夜Claudeが取り込みます。</div>
     <div style="display:flex;gap:6px"><input class="fi" id="wkUrl" placeholder="https://walica.jp/group/…" inputmode="url" style="flex:1"><button class="btn btn-pink" onclick="addWalicaUrl()">登録</button></div>
     <label class="switch" style="padding:6px 0 0"><span class="muted">精算済みのワリカ</span><input type="checkbox" id="wkUrlSettled" checked style="width:20px;height:20px"></label>
     ${pend.length?`<div class="fl" style="margin-top:6px">取り込み待ち（${pend.length}件）</div>`+pend.map(r=>`<div class="row"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px">${esc(r.url.replace('https://walica.jp/group/',''))}</span><button class="btn btn-sm" onclick="cancelReq('${r.id}')">取消</button></div>`).join(''):''}
@@ -443,7 +562,7 @@ function renderPay(){
   }
   const done=db.events.filter(e=>e.settled&&sharedOf(e).length).sort((a,b)=>b.date.localeCompare(a.date));
   if(done.length)h+=`<div class="sec">精算済み（${done.length}件）</div>`+done.map(e=>`<div class="row" onclick="openEvent('${e.id}')"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${fmtDate(e.date)} ${esc(e.name)}</span><span class="r">${yen(sharedOf(e).reduce((s,w)=>s+(+w.amount||0),0))}</span></div>`).join('');
-  $('p-pay').innerHTML=h;
+  $('p-pay').innerHTML=segHtml('pay')+h;
 }
 function setSettled(id,v){const e=evById(id);if(!e)return;e.settled=v;save();toast(v?'精算済みにしました':'未精算に戻しました');}
 function openBulkSettle(){
@@ -494,14 +613,13 @@ function renderStat(){
   if(hosted.length){
     const unknown=hosted.filter(e=>attendees(e).some(mid=>ticketPlan(e,mid).status==='unknown'));
     h+=`<div class="sec">主催イベントのチケット代（${hosted.length}公演）</div><div class="card" style="padding:8px 12px">${hosted.map(e=>{const att=attendees(e),sum=att.reduce((s,mid)=>{const p=ticketPlan(e,mid);return s+(p.status==='none'?0:p.amount);},0),unk=att.some(mid=>ticketPlan(e,mid).status==='unknown'),rec=att.some(mid=>ticketPlan(e,mid).status==='recorded');
-      return `<div class="row" onclick="openEvent('${e.id}')"><span style="min-width:0"><span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.name)}</span><span class="muted">${fmtDate(e.date)} ・ ${att.length}人${rec?' ・ 記録あり':''}${unk?' ・ <b style="color:var(--amber)">料金未入力</b>':''}</span></span><span class="r">${sum?yen(sum):'—'}</span></div>`;}).join('')}</div>
-      <div class="muted" style="margin:-4px 2px 10px">割り勘や自分の支出にチケット代が入っていない人は、公式の料金（通常席・FC価格）で推定して総支出に足しています。席種や枚数が違うときはイベントを開いて直してください。ドリンク代は含みません。${unknown.length?`料金が分からない公演が${unknown.length}件あります。`:''}</div>`;
+      return `<div class="row" onclick="openEvent('${e.id}')"><span style="min-width:0"><span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.name)}</span><span class="muted">${fmtDate(e.date)} ・ ${att.length}人${rec?' ・ 記録あり':''}${unk?' ・ <b style="color:var(--amber)">料金未入力</b>':''}</span></span><span class="r">${sum?yen(sum):'—'}</span></div>`;}).join('')}</div>`;
   }
   // CD・スペースメイク
   const goods=ex.filter(w=>w.personal&&w.item&&presetOf(w.item));
   const grp=[['1st','1stアルバム「見上げるたびに、恋をする。」','枚','cd1-takaneko'],['2nd','2ndアルバム「A World in Our Colors」','枚','cd2-takaneko'],['sm','スペースメイク','回','spacemake']];
   h+=`<div class="sec">CD・スペースメイク<button class="btn btn-sm btn-pink" onclick="openBulk()">まとめて入力（目安）</button></div>`;
-  h+=`<div class="muted" style="margin:-4px 2px 8px">いつ何枚買ったか覚えていない分は「まとめて入力」で、アルバムの時期ごとにおおよその枚数・回数を入れられます（日付は要りません）。</div><div class="card">`;
+  h+=`<div class="card">`;
   h+=grp.map(([g,title,unitLbl,def])=>{
     const list=goods.filter(w=>presetOf(w.item).group===g),tq=list.reduce((s,w)=>s+qtyOf(w),0),ta=list.reduce((s,w)=>s+(+w.amount||0),0);
     return `<div style="padding:8px 0;border-bottom:1px solid var(--border)"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:13px">${esc(title)}</b><button class="btn btn-sm" onclick="openExpense(null,'','personal','${def}')">＋記録</button></div>
@@ -520,7 +638,7 @@ function renderStat(){
   const byEv={};ex.forEach(w=>{if(w.eventId)byEv[w.eventId]=(byEv[w.eventId]||0)+(+w.amount||0);});
   const top=Object.entries(byEv).sort((a,b)=>b[1]-a[1]).slice(0,8);
   if(top.length)h+=`<div class="sec">お金がかかったイベント</div><div class="card">${top.map(([id,v])=>{const e=evById(id);return e?`<div class="row" onclick="openEvent('${id}')"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${fmtDate(e.date)} ${esc(e.name)}</span><span class="r">${yen(v)}</span></div>`:'';}).join('')}</div>`;
-  $('p-stat').innerHTML=h;
+  $('p-stat').innerHTML=segHtml('stat')+h;
 }
 
 // ════════ AIチャット ════════
@@ -646,7 +764,7 @@ function renderSet(){
     <div class="muted" style="margin-top:8px;line-height:1.6">キーは共有データ側（GAS）にだけ保存され、スマホやリンクには残りません。1人が登録すれば全員使えます。使うモデルは一番安いClaude Haikuです。</div></div>`;
   h+=`<div class="sec">予定の取り込み</div><div class="card"><div class="muted" style="margin-bottom:8px">高嶺のなでしこの予定は「たかねこの」のカレンダーから自動で取り込みます（6時間おき）。</div><button class="btn btn-full" onclick="refreshSchedule()">今すぐ最新にする</button></div>`;
   h+=`<div class="sec">アプリ</div><div class="card"><button class="btn btn-pink btn-full" id="installBtn" style="display:${installPrompt?'flex':'none'};margin-bottom:8px" onclick="installApp()">📲 アプリをインストール</button><div class="muted">Android：Chromeの「⋮」→「アプリをインストール」<br>iPhone：Safariの共有ボタン →「ホーム画面に追加」</div></div>
-    <div class="muted" style="text-align:center;margin:16px 0">推し活マネージャー v6.6</div>`;
+    <div class="muted" style="text-align:center;margin:16px 0">推し活マネージャー v7.0</div>`;
   $('p-set').innerHTML=h;
 }
 function copyInvite(){const link=location.origin+location.pathname+'?'+new URLSearchParams({g:btoa(cfg.gasUrl)});navigator.clipboard.writeText(link).then(()=>toast('招待リンクをコピーしました'));}
@@ -679,7 +797,7 @@ function openEvent(id){
       return `<div class="row" style="flex-wrap:wrap"><b style="color:${mColor(mid)};min-width:44px">${esc(member(mid).name)}</b>
         <select class="fi" style="flex:1;min-width:150px;padding:6px 8px;font-size:14px" onchange="setTravel('${e.id}','${mid}',this.value)"><option value="">未設定</option>${MODES.map(([k,l])=>`<option value="${k}" ${t.mode===k?'selected':''}>${l}</option>`).join('')}</select>
         ${stay?'<span class="muted">0km</span>':`<span class="toggles">${chip('out','行き',L.out,L.autoOut)}${chip('back','帰り',L.back,L.autoBack)}</span><span class="r">${km(memberKm(e,mid))}</span>`}</div>`;}).join('');
-    h+=`</div><div class="muted" style="margin:-4px 2px 10px">前日・翌日も参加している人は、行き・帰りを自動で「滞在中」として数えません（*は手動で変えたもの）。${e.kmNote&&e.kmAuto!==false?'行き先: '+esc(e.kmNote):''}</div>`;
+    h+=`</div><div class="muted" style="margin:-4px 2px 10px">連日参加は自動で「滞在中」扱い（*は手動）。${e.kmNote&&e.kmAuto!==false?'行き先: '+esc(e.kmNote):''}</div>`;
   }
   if(att.length&&isHosted(e)){
     const tiers=(e.ticket&&e.ticket.tiers)||[];
@@ -692,7 +810,7 @@ function openEvent(id){
           :`<input class="fi" style="flex:1;min-width:110px;padding:6px 8px;font-size:14px" type="number" inputmode="numeric" placeholder="1枚の金額" value="${sel.price||''}" onchange="setTicket('${e.id}','${mid}','price',this.value)">`}
         ${sel.none?'':`<span style="display:flex;align-items:center;gap:4px"><input class="fi" style="width:56px;padding:6px;font-size:14px;text-align:center" type="number" inputmode="numeric" min="1" value="${p.qty||1}" onchange="setTicket('${e.id}','${mid}','qty',this.value)"><span class="muted">枚</span></span>`}
         <span class="r">${p.status==='estimate'?yen(p.amount):'—'}</span></div>`;}).join('');
-    h+=`</div><div class="muted" style="margin:-4px 2px 10px">割り勘や自分の支出にチケット代がない人の分を、ここで数えます${e.ticket&&e.ticket.parts>1?'（2部制：両方行った人は2枚）':''}。ドリンク代は含みません。</div>`;
+    h+=`</div><div class="muted" style="margin:-4px 2px 10px">記録がない人の分を推定します${e.ticket&&e.ticket.parts>1?'（2部制：両方行った人は2枚）':''}</div>`;
   }
   const dls=(e.deadlines||[]).slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
   h+=`<div class="sec" style="margin-top:6px">締切 <button class="btn btn-sm" onclick="openDeadline('${e.id}')">＋締切</button></div>`;
@@ -911,8 +1029,10 @@ async function checkSharedCsv(){
 
 // ════════ タブ・インストール ════════
 function go(p){
+  if(p==='money')p=ui.moneySeg||'pay';if(p==='pay'||p==='stat')ui.moneySeg=p;
   ui.tab=p;document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('on',x.id==='p-'+p));
-  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+  const navKey=(p==='pay'||p==='stat')?'money':p;
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===navKey));
   $('fab').classList.toggle('show',['pay','home','stat'].includes(p));document.querySelector('.main').scrollTop=0;
 }
 document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.p)));
