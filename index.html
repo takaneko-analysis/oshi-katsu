@@ -372,7 +372,7 @@ html,body{height:100%;overflow:hidden;font-family:'Hiragino Sans','Noto Sans JP'
       <b style="color:var(--text)">Android（Chromeで開く）</b><br>右上の3点メニュー →「アプリをインストール」<br><br>
       <b style="color:var(--text)">iPhone（Safariで開く）</b><br>共有ボタン →「ホーム画面に追加」→「追加」
     </div>
-    <div style="text-align:center;padding:10px 0 20px;font-size:11px;color:var(--text-muted)">推し活マネージャー v5.0</div>
+    <div style="text-align:center;padding:10px 0 20px;font-size:11px;color:var(--text-muted)">推し活マネージャー v5.1</div>
   </div>
 
 </div>
@@ -1029,6 +1029,7 @@ function evCardHTML(e){
           ${e.parking?`<span class="tag t-gray">🅿${e.parking}</span>`:''}
           ${e.site?`<span class="tag t-gray">${e.site}</span>`:''}
           ${e.url?`<a href="${e.url}" target="_blank" class="tag t-blue" style="text-decoration:none">🔗</a>`:''}
+          ${e.source==='takanekofan'?`<span class="tag t-gray">📅自動取得</span>`:''}
         </div>
         ${e.note?`<div style="font-size:11px;color:var(--text-muted);margin-top:5px;line-height:1.5">${e.note.slice(0,80)}${e.note.length>80?'…':''}</div>`:''}
       </div>
@@ -1053,8 +1054,9 @@ function renderDash(){
     ${dl.slice(0,3).map(a=>`<div class="al-row"><div class="al-text"><b>${a.name}</b> <span style="color:var(--text-muted);font-size:11px">${a.type}</span></div><div class="al-days">${a.days===0?'本日！':a.days+'日後'}</div></div>`).join('')}
   </div>`:'';
   const now=new Date(new Date().toDateString());
-  const upcoming=[...db.events].sort((a,b)=>new Date(a.date)-new Date(b.date)).filter(e=>!e.date||new Date(e.date)>=now).slice(0,3);
-  document.getElementById('dashEvents').innerHTML=upcoming.length?upcoming.map(evCardHTML).join(''):`<div class="empty"><div class="empty-ico">🐦</div>ツイートURLを貼って自動登録できます</div>`;
+  const upcoming=[...db.events].sort((a,b)=>new Date(a.date)-new Date(b.date)).filter(e=>!e.date||new Date(e.date)>=now).slice(0,5);
+  const link=cfg.gasUrl?'':`<div class="al-box" style="border-color:var(--amber);background:var(--amber-light)"><div class="al-title" style="color:var(--amber)">⚠️ まだ共有データとつながっていません</div><div style="font-size:12px;line-height:1.7;color:var(--text)">この端末のデータは他のメンバーと共有されず、今後の予定も自動で入りません。<br>メンバーから届いた<b>招待リンク</b>を開くか、設定タブで「ウェブアプリURL」を登録してください。</div></div>`;
+  document.getElementById('dashEvents').innerHTML=link+(upcoming.length?upcoming.map(evCardHTML).join(''):`<div class="empty"><div class="empty-ico">📅</div>今後の予定はまだありません<br><span style="font-size:11px">高嶺のなでしこのライブ・リリイベは自動で入ります</span></div>`);
 }
 
 let evFilter='all';
