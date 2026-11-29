@@ -81,7 +81,7 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
 .switch{display:flex;align-items:center;justify-content:space-between;padding:10px 0}
 .fab{position:fixed;right:16px;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 14px);width:54px;height:54px;border-radius:50%;background:var(--pink);color:#fff;border:none;font-size:28px;box-shadow:0 6px 16px rgba(201,75,123,.4);z-index:60;display:none}
 .fab.show{display:block}
-.toast{position:fixed;left:50%;top:calc(var(--hdr-h) + env(safe-area-inset-top) + 10px);transform:translateX(-50%);background:#1e293b;color:#fff;padding:9px 16px;border-radius:999px;font-size:12px;font-weight:700;z-index:200;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);max-width:88vw;text-align:center;transform:translateX(-50%);background:#1e293b;color:#fff;padding:9px 16px;border-radius:999px;font-size:12px;font-weight:700;z-index:200;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
 .muted{color:var(--muted);font-size:12px}
 a{color:var(--blue)}
@@ -138,6 +138,8 @@ body{background:var(--bg)}
 .cal .c{border:none;background:#fff7fa;min-height:44px}.cal .c.t{background:var(--pink-light);box-shadow:none;color:var(--pink-dark);font-weight:900}.cal .c.sel{background:var(--pink);color:#fff}.cal .c.sel i{background:#fff}
 a.btn{text-decoration:none;color:var(--text)}
 .me-btn{padding:0;background:transparent;box-shadow:none}
+.main{padding-bottom:96px}
+.pchips{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}.pchips .chip{white-space:normal;text-align:left;line-height:1.35;padding:8px 10px}
 .sns a{padding:9px 16px;border-radius:999px;color:#fff;font-weight:800;font-size:13px;text-decoration:none}
 </style>
 </head>
@@ -160,7 +162,7 @@ a.btn{text-decoration:none;color:var(--text)}
   <section class="panel" id="p-set"></section>
 </main>
 
-<button class="fab" id="fab" onclick="openExpense(null,'',ui.tab==='stat'?'personal':'shared')">＋</button>
+<button class="fab" id="fab" onclick="openExpense(null,'',['stat','me'].includes(ui.tab)?'personal':'shared',null,ui.tab==='me'?meId():null)">＋</button>
 
 <nav class="nav" id="nav">
   <button class="on" data-p="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>ホーム</button>
@@ -351,7 +353,7 @@ async function fillDistances(){
   }
 }
 async function boot(){
-  loadLocal();applyInvite();render();showSync();
+  loadLocal();applyInvite();try{history.replaceState({tab:'home'},'');}catch(e){}render();showSync();
   if(!cfg.gasUrl){checkSharedCsv();return;}
   try{const c=await gasPost('loadCfg');if(c.cfg.members&&c.cfg.members.length)cfg.members=c.cfg.members;cfg.base=c.cfg.base||cfg.base;cfg.hasAiKey=!!c.cfg.hasAiKey;cfg.aiLimit=c.cfg.aiLimit;cfg.aiUsed=c.cfg.aiUsed;cfg.emailSet=c.cfg.emailSet||{};cfg.reminderOn=c.cfg.reminderOn;saveCfgLocal();renderAi();renderSet();}catch(e){lastErr=e.message;}
   await syncNow();
@@ -410,7 +412,7 @@ const yearOf=s=>s?s.slice(0,4):'';
 // ════════ 画面 ════════
 function render(){
   renderHome();renderCal();renderTk();renderMe();renderMeBtn();renderPay();renderStat();renderAi();renderSet();
-  $('fab').classList.toggle('show',['pay','home','stat'].includes(ui.tab));
+  $('fab').classList.toggle('show',['pay','home','stat','me'].includes(ui.tab));
 }
 function evRow(e){
   const p=dParts(e.date),past=e.date<todayStr(),att=attendees(e),sum=expOf(e).reduce((s,w)=>s+(+w.amount||0),0);
@@ -499,7 +501,7 @@ const dlDaysTo=ds=>Math.round((new Date(ds+'T00:00:00')-new Date(todayStr()+'T00
 // ════════ マイページ（一人ひとりのページ） ════════
 const shareOf=(w,mid)=>{const t=(w.targets&&w.targets.length)?w.targets:cfg.members.map(m=>m.id);return t.includes(mid)?(+w.amount||0)/t.length:0;};
 function meId(){return ui.meId||getMe()||(cfg.members[0]||{}).id;}
-function openMe(id){if(id){ui.meId=id;setMe(id);}go('me');}
+function openMe(id){if(id){ui.meId=id;setMe(id);}if(ui.tab==='me'){renderMe();renderMeBtn();}else go('me');}
 function renderMe(){
   const el=$('p-me');if(!el)return;
   const mid=meId(),m=member(mid),t=todayStr(),Y=ui.meYear||String(new Date().getFullYear());
@@ -531,9 +533,9 @@ function renderMe(){
   if(total)h+=`<div class="sec">何に使った？</div><div class="card"><div class="bar" style="height:12px">${all.map(c=>`<span style="width:${(cat[c.k]/total*100).toFixed(1)}%;background:${c.c}"></span>`).join('')}</div>
     <div style="margin-top:10px">${all.sort((a,b)=>cat[b.k]-cat[a.k]).map(c=>`<div class="row"><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${c.c};margin-right:6px"></i>${c.k}</span><span class="r">${yen(cat[c.k])}<span class="muted" style="margin-left:6px">${Math.round(cat[c.k]/total*100)}%</span></span></div>`).join('')}</div></div>`;
   // CD・スペメ
-  const goods=mineEx.filter(w=>w.personal&&w.payer===mid&&w.item&&presetOf(w.item));
+  const goods=db.warikan.filter(w=>w.personal&&w.payer===mid&&w.item&&presetOf(w.item));
   const gq=g=>goods.filter(w=>presetOf(w.item).group===g).reduce((s,w)=>s+qtyOf(w),0);
-  if(goods.length)h+=`<div class="sec">CD・スペースメイク <button class="btn btn-sm" onclick="openBulk('${mid}')">まとめて入力</button></div><div class="mini"><div class="tile"><div class="l">1stアルバム</div><div class="v">${gq('1st')}<span style="font-size:13px">枚</span></div></div><div class="tile"><div class="l">2ndアルバム</div><div class="v">${gq('2nd')}<span style="font-size:13px">枚</span></div></div><div class="tile"><div class="l">スペースメイク</div><div class="v">${gq('sm')}<span style="font-size:13px">回</span></div></div><div class="tile"><div class="l">合計</div><div class="v">${yen(goods.reduce((s,w)=>s+(+w.amount||0),0))}</div></div></div>`;
+  h+=`<div class="sec">CD・スペースメイク（全期間） <button class="btn btn-sm" onclick="openBulk('${mid}')">まとめて入力</button></div><div class="mini"><div class="tile" onclick="openGoods('${mid}','1st')"><div class="l">1stアルバム ›</div><div class="v">${gq('1st')}<span style="font-size:13px">枚</span></div></div><div class="tile" onclick="openGoods('${mid}','2nd')"><div class="l">2ndアルバム ›</div><div class="v">${gq('2nd')}<span style="font-size:13px">枚</span></div></div><div class="tile" onclick="openGoods('${mid}','sm')"><div class="l">スペースメイク ›</div><div class="v">${gq('sm')}<span style="font-size:13px">回</span></div></div><div class="tile"><div class="l">合計</div><div class="v">${yen(goods.reduce((s,w)=>s+(+w.amount||0),0))}</div></div></div>`;
   // イベント別トップ
   const byEv={};mineEx.forEach(w=>{if(w.eventId)byEv[w.eventId]=(byEv[w.eventId]||0)+shareOf(w,mid);});evs.forEach(e=>{const x=estTicket(e,mid);if(x)byEv[e.id]=(byEv[e.id]||0)+x;});
   const top=Object.entries(byEv).sort((a,b)=>b[1]-a[1]).slice(0,5);
@@ -661,9 +663,9 @@ function renderStat(){
     const est=mine.reduce((s,e)=>s+estTicket(e,m.id),0),estN=mine.filter(e=>estTicket(e,m.id)>0).length;
     if(est)cat['チケット']=(cat['チケット']||0)+est;
     const share=(b.share[m.id]||0)+est,all=[...CATS,OTHER];
-    return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="color:${m.color}">${esc(m.name)}</b><span style="font-size:20px;font-weight:800">${yen(share)}</span></div>
+    return `<div class="card" onclick="openMe('${m.id}')"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="color:${m.color}">${esc(m.name)} <span class="muted">マイページ ›</span></b><span style="font-size:20px;font-weight:800">${yen(share)}</span></div>
       ${est?`<div class="muted" style="margin-top:2px">記録した支出 ${yen(b.share[m.id])} ＋ 推定チケット代 ${yen(est)}（主催${estN}公演）</div>`:''}
-      <div class="muted" style="margin:2px 0 8px">${(()=>{const pv=ex.filter(w=>w.personal&&w.payer===m.id).reduce((s,w)=>s+(+w.amount||0),0);return pv?`うち自分だけの支出 ${yen(pv)} ・ `:'';})()}割り勘で立て替えた額 ${yen(b.paid[m.id]-ex.filter(w=>w.personal&&w.payer===m.id).reduce((s,w)=>s+(+w.amount||0),0))} ・ 参加 ${mine.length}回 ・ ${km(mkm)}${drove?` ・ 運転 ${drove}回`:''}${mine.length?` ・ 1回あたり ${yen(share/mine.length)}`:''}</div>
+      <div class="muted" style="margin:2px 0 8px">参加 ${mine.length}回 ・ ${km(mkm)}${drove?` ・ 運転 ${drove}回`:''}${mine.length?` ・ 1回あたり ${yen(share/mine.length)}`:''}</div>
       <div class="bar">${all.map(c=>cat[c.k]?`<span style="width:${(cat[c.k]/share*100).toFixed(1)}%;background:${c.c}"></span>`:'').join('')}</div>
       <div class="legend">${all.filter(c=>cat[c.k]).map(c=>`<span><i style="background:${c.c}"></i>${c.k} ${yen(cat[c.k])}</span>`).join('')}</div></div>`;
   }).join('');
@@ -682,7 +684,7 @@ function renderStat(){
   h+=grp.map(([g,title,unitLbl,def])=>{
     const list=goods.filter(w=>presetOf(w.item).group===g),tq=list.reduce((s,w)=>s+qtyOf(w),0),ta=list.reduce((s,w)=>s+(+w.amount||0),0);
     return `<div style="padding:8px 0;border-bottom:1px solid var(--border)"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:13px">${esc(title)}</b><button class="btn btn-sm" onclick="openExpense(null,'','personal','${def}')">＋記録</button></div>
-      <div class="grid g3" style="margin-top:6px">${cfg.members.map(m=>{const ml=list.filter(w=>w.payer===m.id),q=ml.reduce((s,w)=>s+qtyOf(w),0),a=ml.reduce((s,w)=>s+(+w.amount||0),0);return `<div style="text-align:center"><div class="muted">${esc(m.name)}</div><div style="font-weight:800">${q}${unitLbl}</div><div class="muted">${yen(a)}</div></div>`;}).join('')}</div>
+      <div class="grid g3" style="margin-top:6px">${cfg.members.map(m=>{const ml=list.filter(w=>w.payer===m.id),q=ml.reduce((s,w)=>s+qtyOf(w),0),a=ml.reduce((s,w)=>s+(+w.amount||0),0);return `<div style="text-align:center;padding:6px 0;border-radius:12px;background:#fff7fa" onclick="openGoods('${m.id}','${g}')"><div class="muted">${esc(m.name)} ›</div><div style="font-weight:800">${q}${unitLbl}</div><div class="muted">${yen(a)}</div></div>`;}).join('')}</div>
       <div class="muted" style="text-align:right;margin-top:4px">3人で ${tq}${unitLbl} ・ ${yen(ta)}</div></div>`;}).join('');
   h+=`</div>`;
   // 自分だけの支出（最近）
@@ -815,15 +817,15 @@ function renderSet(){
     <div class="muted" style="margin-bottom:8px">下の欄はWalicaでの呼び名です（取り込みのときに使います）。</div>
     <button class="btn btn-full" onclick="saveMembers()">メンバーを保存</button></div>`;
   const es=cfg.emailSet||{};
-  h+=`<div class="sec">締切のメール通知</div><div class="card"><div class="muted" style="margin-bottom:8px;line-height:1.6">締切の3日前・前日・当日の朝8時台に、対象の人へメールします。${cfg.reminderOn===false?'<br><b style="color:var(--red)">⚠️ 通知の仕組みがまだ動いていません（管理者がGASで setupReminders を1回実行）</b>':''}</div>
+  h+=`<div class="sec">締切のメール通知</div><div class="card"><div class="muted" style="margin-bottom:8px;line-height:1.6">締切の3日前・前日・当日の朝8時台に、対象の人へメールします。${cfg.reminderOn===false?'<br><b style="color:var(--red)">⚠️ 通知の仕組みがまだ動いていません（管理者がGASで setupTriggers を1回実行）</b>':''}</div>
     ${cfg.members.map(m=>`<div class="fg"><div class="fl">${esc(m.name)}${es[m.id]?` <span class="muted">（登録済み: ${esc(es[m.id])}）</span>`:''}</div><input class="fi mailIn" data-id="${m.id}" type="email" autocomplete="off" placeholder="${es[m.id]?'変えるときだけ入力（消すときは - ）':'メールアドレス'}"></div>`).join('')}
     <button class="btn btn-full" onclick="saveEmails()">メールを保存</button><div class="muted" style="margin-top:8px">アドレスは共有データ側にだけ保存され、アプリには伏せ字でしか表示されません。</div></div>`;
   h+=`<div class="sec">AIチャット</div><div class="card"><div style="margin-bottom:8px">${cfg.hasAiKey?'✅ APIキー登録済み':'未登録'} <span class="muted">${cfg.aiLimit?`（今日 ${cfg.aiUsed||0}/${cfg.aiLimit}回）`:''}</span></div>
     <div class="fg"><input class="fi" id="aiKeyIn" type="password" autocomplete="off" placeholder="sk-ant-…（入れ替えるときだけ入力）"></div><button class="btn btn-full" onclick="saveAiKey()">APIキーを保存</button>
     <div class="muted" style="margin-top:8px;line-height:1.6">キーは共有データ側（GAS）にだけ保存され、スマホやリンクには残りません。1人が登録すれば全員使えます。使うモデルは一番安いClaude Haikuです。</div></div>`;
-  h+=`<div class="sec">予定の取り込み</div><div class="card"><div class="muted" style="margin-bottom:8px">高嶺のなでしこの予定は「たかねこの」のカレンダーから自動で取り込みます（6時間おき）。</div><button class="btn btn-full" onclick="refreshSchedule()">今すぐ最新にする</button></div>`;
+  h+=`<div class="sec">予定の取り込み</div><div class="card"><div class="muted" style="margin-bottom:8px">高嶺のなでしこの予定は「たかねこの」から毎朝と、アプリを開いたとき（6時間おき）に自動で取り込みます。</div><button class="btn btn-full" onclick="refreshSchedule()">今すぐ最新にする</button></div>`;
   h+=`<div class="sec">アプリ</div><div class="card"><button class="btn btn-pink btn-full" id="installBtn" style="display:${installPrompt?'flex':'none'};margin-bottom:8px" onclick="installApp()">📲 アプリをインストール</button><div class="muted">Android：Chromeの「⋮」→「アプリをインストール」<br>iPhone：Safariの共有ボタン →「ホーム画面に追加」</div></div>
-    <div class="muted" style="text-align:center;margin:16px 0">推し活マネージャー v7.1</div>`;
+    <div class="muted" style="text-align:center;margin:16px 0">推し活マネージャー v7.2</div>`;
   $('p-set').innerHTML=h;
 }
 function copyInvite(){const link=location.origin+location.pathname+'?'+new URLSearchParams({g:btoa(cfg.gasUrl)});navigator.clipboard.writeText(link).then(()=>toast('招待リンクをコピーしました'));}
@@ -838,8 +840,26 @@ async function saveMembers(){try{await gasPost('saveCfg',{members:cfg.members});
 async function refreshSchedule(){try{toast('取り込み中…');const r=await gasPost('refreshSchedule');await syncNow(true);toast(`取り込みました（新規 ${r.added}件・更新 ${r.updated}件）`);}catch(e){toast('取り込めませんでした: '+e.message);}}
 
 // ════════ シート（イベント詳細・支出入力） ════════
-function openSheet(html){$('sheet').innerHTML='<div class="grab"></div><button class="sheet-x" onclick="closeSheet()" aria-label="閉じる">✕</button>'+html;$('sheetBg').classList.add('show');}
-function closeSheet(){$('sheetBg').classList.remove('show');}
+// シートとタブはスマホの「戻る」で閉じる・戻れるように履歴に積む
+let popSkip=false;
+const sheetOpen=()=>$('sheetBg').classList.contains('show');
+function openSheet(html){
+  const was=sheetOpen();
+  $('sheet').innerHTML='<div class="grab"></div><button class="sheet-x" onclick="closeSheet()" aria-label="閉じる">✕</button>'+html;
+  $('sheetBg').classList.add('show');
+  if(!was){$('sheet').scrollTop=0;try{history.pushState({tab:ui.tab,sheet:1},'');}catch(e){}}
+}
+function closeSheet(){
+  ui.after=null;
+  if(!sheetOpen())return;
+  $('sheetBg').classList.remove('show');
+  if(history.state&&history.state.sheet){popSkip=true;history.back();}
+}
+window.addEventListener('popstate',e=>{
+  if(popSkip){popSkip=false;return;}
+  if(sheetOpen()){ui.after=null;$('sheetBg').classList.remove('show');return;}
+  go((e.state&&e.state.tab)||'home',true);
+});
 $('sheetBg').addEventListener('click',e=>{if(e.target===$('sheetBg'))closeSheet();});
 
 function openEvent(id){
@@ -848,29 +868,6 @@ function openEvent(id){
   const att=attendees(e);
   let h=`<h2>${esc(e.name)}</h2><div class="ev-s" style="margin-bottom:12px">${typeTag(e)}<span class="tag">${fmtDate(e.date)}</span>${e.venue?`<span class="tag">📍${esc(e.venue)}</span>`:''}${e.tags?`<span class="tag">${esc(e.tags)}</span>`:''}${e.url?`<a class="tag t-blue" href="${esc(e.url)}" target="_blank" rel="noopener">詳細</a>`:''}</div>`;
   h+=`<div class="fg"><div class="fl">行く人・行った人</div><div class="toggles">${cfg.members.map(m=>`<button class="tg ${e.attend&&e.attend[m.id]?'on':''}" style="${e.attend&&e.attend[m.id]?`background:${m.color};border-color:${m.color}`:''}" onclick="toggleAttend('${e.id}','${m.id}')">${esc(m.name)}</button>`).join('')}</div></div>`;
-  if(att.length&&!isOnline(e)){
-    const o=oneWay(e);
-    h+=`<div class="sec" style="margin-top:6px">移動（${esc(cfg.base)}から片道 ${o!=null?km(o):e.venue?'計算中…':'会場不明'}）<button class="btn btn-sm" onclick="editKm('${e.id}')">距離を直す</button></div><div class="card" style="padding:6px 12px">`;
-    h+=att.map(mid=>{const t=travelOf(e,mid),L=legs(e,mid),stay=t.mode==='stay';
-      const chip=(k,label,on,auto)=>`<button class="tg ${on?'on':''}" style="padding:4px 10px;font-size:12px;${on?`background:${mColor(mid)};border-color:${mColor(mid)}`:''}" onclick="toggleLeg('${e.id}','${mid}','${k}')">${label}${on===auto?'':'*'}</button>`;
-      return `<div class="row" style="flex-wrap:wrap"><b style="color:${mColor(mid)};min-width:44px">${esc(member(mid).name)}</b>
-        <select class="fi" style="flex:1;min-width:150px;padding:6px 8px;font-size:14px" onchange="setTravel('${e.id}','${mid}',this.value)"><option value="">未設定</option>${MODES.map(([k,l])=>`<option value="${k}" ${t.mode===k?'selected':''}>${l}</option>`).join('')}</select>
-        ${stay?'<span class="muted">0km</span>':`<span class="toggles">${chip('out','行き',L.out,L.autoOut)}${chip('back','帰り',L.back,L.autoBack)}</span><span class="r">${km(memberKm(e,mid))}</span>`}</div>`;}).join('');
-    h+=`</div><div class="muted" style="margin:-4px 2px 10px">連日参加は自動で「滞在中」扱い（*は手動）。${e.kmNote&&e.kmAuto!==false?'行き先: '+esc(e.kmNote):''}</div>`;
-  }
-  if(att.length&&isHosted(e)){
-    const tiers=(e.ticket&&e.ticket.tiers)||[];
-    h+=`<div class="sec" style="margin-top:6px">チケット代${e.ticket&&e.ticket.src?` <a href="${esc(e.ticket.src)}" target="_blank" rel="noopener" style="font-size:11px;font-weight:600">料金の出典</a>`:''}</div><div class="card" style="padding:6px 12px">`;
-    h+=att.map(mid=>{const p=ticketPlan(e,mid),sel=(e.ticketBy||{})[mid]||{};
-      if(p.status==='recorded')return `<div class="row"><b style="color:${mColor(mid)}">${esc(member(mid).name)}</b><span class="muted">支出に記録あり</span><span class="r">${yen(p.amount)}</span></div>`;
-      const opt=tiers.map((t,i)=>`<option value="${i}" ${!sel.none&&(+sel.tier||0)===i?'selected':''}>${esc(t.label)} ¥${t.price.toLocaleString()}</option>`).join('');
-      return `<div class="row" style="flex-wrap:wrap"><b style="color:${mColor(mid)};min-width:44px">${esc(member(mid).name)}</b>
-        ${tiers.length?`<select class="fi" style="flex:1;min-width:150px;padding:6px 8px;font-size:13px" onchange="setTicket('${e.id}','${mid}','tier',this.value)">${opt}<option value="none" ${sel.none?'selected':''}>チケットなし（招待など）</option></select>`
-          :`<input class="fi" style="flex:1;min-width:110px;padding:6px 8px;font-size:14px" type="number" inputmode="numeric" placeholder="1枚の金額" value="${sel.price||''}" onchange="setTicket('${e.id}','${mid}','price',this.value)">`}
-        ${sel.none?'':`<span style="display:flex;align-items:center;gap:4px"><input class="fi" style="width:56px;padding:6px;font-size:14px;text-align:center" type="number" inputmode="numeric" min="1" value="${p.qty||1}" onchange="setTicket('${e.id}','${mid}','qty',this.value)"><span class="muted">枚</span></span>`}
-        <span class="r">${p.status==='estimate'?yen(p.amount):'—'}</span></div>`;}).join('');
-    h+=`</div><div class="muted" style="margin:-4px 2px 10px">記録がない人の分を推定します${e.ticket&&e.ticket.parts>1?'（2部制：両方行った人は2枚）':''}</div>`;
-  }
   const dls=(e.deadlines||[]).slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
   h+=`<div class="sec" style="margin-top:6px">締切 <button class="btn btn-sm" onclick="openDeadline('${e.id}')">＋締切</button></div>`;
   h+=dls.length?`<div class="card" style="padding:6px 12px">${dls.map(d=>`<div class="row"><span style="min-width:0;${d.done?'opacity:.5;text-decoration:line-through':''}"><b>${esc(d.label)}</b> ${dlBadge(d)}<br><span class="muted">${fmtDate(d.date)}${d.time?' '+esc(d.time):''}${d.members&&d.members.length?'・'+d.members.map(x=>esc(member(x).name)).join('・'):''}</span></span><span style="display:flex;gap:4px"><button class="btn btn-sm ${d.done?'':'btn-pink'}" onclick="toggleDl('${e.id}','${d.id}')">${d.done?'戻す':'済'}</button><button class="btn btn-sm" onclick="delDl('${e.id}','${d.id}')">✕</button></span></div>`).join('')}</div>`
@@ -880,6 +877,29 @@ function openEvent(id){
     h+=`<div class="card" style="padding:8px 12px">${list.map(w=>`<div class="row" onclick="openExpense('${w.id}')"><span style="min-width:0"><span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${w.personal?'<span class="tag t-blue" style="margin-right:4px">個人</span>':''}${esc(rawName(w))}</span><span class="muted">${w.personal?esc(member(w.payer).name)+'の支出・'+esc(catOf(w).k):esc(member(w.payer).name)+'が立替 → '+(w.targets||[]).map(id=>esc(member(id).name)).join('・')}</span></span><span class="r">${yen(w.amount)}</span></div>`).join('')}</div>`;
     h+=`<div class="card" style="padding:8px 12px">${cfg.members.map(m=>`<div class="row"><span>${esc(m.name)}の負担</span><span class="r">${yen(b.share[m.id])}</span></div>`).join('')}</div>`;
     if(sharedOf(e).length)h+=`<div class="switch"><span><b>精算済み</b><br><span class="muted">${e.settled?'このイベントの割り勘は精算が終わっています':'まだ精算していません'}</span></span><button class="btn btn-sm ${e.settled?'':'btn-pink'}" onclick="setSettled('${e.id}',${!e.settled});openEvent('${e.id}')">${e.settled?'未精算に戻す':'精算済みにする'}</button></div>`;
+  }
+  if(att.length&&isHosted(e)){
+    const tiers=(e.ticket&&e.ticket.tiers)||[];
+    h+=`<div class="sec" style="margin-top:6px">チケット代${e.ticket&&e.ticket.src?` <a href="${esc(e.ticket.src)}" target="_blank" rel="noopener" style="font-size:11px;font-weight:600">料金の出典</a>`:''}</div><div class="card" style="padding:6px 12px">`;
+    h+=att.map(mid=>{const p=ticketPlan(e,mid),sel=(e.ticketBy||{})[mid]||{};
+      if(p.status==='recorded')return `<div class="row"><b style="color:${mColor(mid)}">${esc(member(mid).name)}</b><span class="muted">支出に記録あり</span><span class="r">${yen(p.amount)}</span></div>`;
+      const opt=tiers.map((t,i)=>`<option value="${i}" ${!sel.none&&(+sel.tier||0)===i?'selected':''}>${esc(t.label)} ¥${t.price.toLocaleString()}</option>`).join('');
+      return `<div class="row" style="flex-wrap:wrap;row-gap:6px"><b style="color:${mColor(mid)};min-width:44px">${esc(member(mid).name)}</b>
+        ${tiers.length?`<select class="fi" style="flex:1;min-width:0;padding:6px 8px;font-size:13px" onchange="setTicket('${e.id}','${mid}','tier',this.value)">${opt}<option value="none" ${sel.none?'selected':''}>チケットなし（招待など）</option></select>`
+          :`<input class="fi" style="flex:1;min-width:0;padding:6px 8px;font-size:14px" type="number" inputmode="numeric" placeholder="1枚の金額" value="${sel.price||''}" onchange="setTicket('${e.id}','${mid}','price',this.value)">`}
+        <span style="flex-basis:100%;display:flex;align-items:center;gap:6px;padding-left:52px">${sel.none?'<span class="muted">チケットなし</span>':`<input class="fi" style="width:60px;padding:6px;font-size:14px;text-align:center" type="number" inputmode="numeric" min="1" value="${p.qty||1}" onchange="setTicket('${e.id}','${mid}','qty',this.value)"><span class="muted">枚</span>`}
+        <span class="r" style="margin-left:auto">${p.status==='estimate'?yen(p.amount):'—'}</span></span></div>`;}).join('');
+    h+=`</div><div class="muted" style="margin:-4px 2px 10px">記録がない人の分を推定します${e.ticket&&e.ticket.parts>1?'（2部制：両方行った人は2枚）':''}</div>`;
+  }
+  if(att.length&&!isOnline(e)){
+    const o=oneWay(e);
+    h+=`<div class="sec" style="margin-top:6px">移動（${esc(cfg.base)}から片道 ${o!=null?km(o):e.venue?'計算中…':'会場不明'}）<button class="btn btn-sm" onclick="editKm('${e.id}')">距離を直す</button></div><div class="card" style="padding:6px 12px">`;
+    h+=att.map(mid=>{const t=travelOf(e,mid),L=legs(e,mid),stay=t.mode==='stay';
+      const chip=(k,label,on,auto)=>`<button class="tg ${on?'on':''}" style="padding:4px 10px;font-size:12px;${on?`background:${mColor(mid)};border-color:${mColor(mid)}`:''}" onclick="toggleLeg('${e.id}','${mid}','${k}')">${label}${on===auto?'':'*'}</button>`;
+      return `<div class="row" style="flex-wrap:wrap;row-gap:6px"><b style="color:${mColor(mid)};min-width:44px">${esc(member(mid).name)}</b>
+        <select class="fi" style="flex:1;min-width:0;padding:6px 8px;font-size:14px" onchange="setTravel('${e.id}','${mid}',this.value)"><option value="">未設定</option>${MODES.map(([k,l])=>`<option value="${k}" ${t.mode===k?'selected':''}>${l}</option>`).join('')}</select>
+        <span style="flex-basis:100%;display:flex;align-items:center;gap:6px;padding-left:52px">${stay?'<span class="muted">滞在中・0km</span>':`<span class="toggles">${chip('out','行き',L.out,L.autoOut)}${chip('back','帰り',L.back,L.autoBack)}</span><span class="r" style="margin-left:auto">${km(memberKm(e,mid))}</span>`}</span></div>`;}).join('');
+    h+=`</div><div class="muted" style="margin:-4px 2px 10px">連日参加は自動で「滞在中」扱い（*は手動）。${e.kmNote&&e.kmAuto!==false?'行き先: '+esc(e.kmNote):''}</div>`;
   }
   h+=`<div class="fg" style="margin-top:8px"><div class="fl">メモ</div><textarea class="fi" rows="2" onchange="setEv('${e.id}','note',this.value)">${esc(e.note||'')}</textarea></div>`;
   if(e.source!=='takanekofan')h+=`<button class="btn btn-danger btn-full" onclick="deleteEvent('${e.id}')">この予定を削除</button>`;
@@ -919,7 +939,7 @@ function editKm(id){const e=evById(id);openSheet(`<h2>距離を直す</h2><p cla
 function setKm(id,v){const e=evById(id);if(v===''){delete e.km;delete e.kmNote;e.kmAuto=true;save();openEvent(id);setTimeout(fillDistances,800);return;}e.km=Math.max(0,Math.round(+v||0));e.kmAuto=false;e.kmNote='';save();openEvent(id);}
 function deleteEvent(id){if(expOf(evById(id)).length){toast('支出がある予定は削除できません');return;}if(!confirm('この予定を削除しますか？'))return;db.events=db.events.filter(e=>e.id!==id);closeSheet();save();}
 function openNewEvent(){
-  openSheet(`<h2>予定を追加</h2><p class="muted" style="margin-bottom:12px">高嶺のなでしこの予定は自動で入ります。ここでは、それ以外の遠征などを追加します。</p>
+  openSheet(`<h2>予定を追加</h2><p class="muted" style="margin-bottom:12px">たかねこの予定は自動で入ります。それ以外の予定を追加できます。</p>
   <div class="fg"><div class="fl">名前</div><input class="fi" id="neName"></div>
   <div class="grid g2"><div class="fg"><div class="fl">日付</div><input class="fi" type="date" id="neDate" value="${ui.calSel||todayStr()}"></div><div class="fg"><div class="fl">種類</div><select class="fi" id="neType">${['ライブ','特典会','リリイベ','その他'].map(t=>`<option>${t}</option>`).join('')}</select></div></div>
   <div class="fg"><div class="fl">会場（距離の自動計算に使います）</div><input class="fi" id="neVenue"></div>
@@ -931,7 +951,7 @@ function addEvent(){
   db.events.push(e);save();openEvent(e.id);
 }
 
-function openExpense(wid,eventId,mode,presetHint){
+function openExpense(wid,eventId,mode,presetHint,payerHint){
   const w=wid?db.warikan.find(x=>x.id===wid):null;
   const personal=w?!!w.personal:mode==='personal';
   const t=todayStr();
@@ -939,13 +959,13 @@ function openExpense(wid,eventId,mode,presetHint){
   if(!eid&&!personal&&!w){const cand=db.events.filter(e=>e.date<=t&&isAtt(e)).sort((a,b)=>b.date.localeCompare(a.date))[0];eid=cand?cand.id:'';}
   const ev=evById(eid),defT=w?w.targets:(ev&&isAtt(ev)?attendees(ev):cfg.members.map(m=>m.id));
   const opts=db.events.filter(e=>isAtt(e)||e.id===eid).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,80);
-  const me=w?w.payer:(getMe()||cfg.members[0].id);
+  const me=w?w.payer:(payerHint||getMe()||cfg.members[0].id);
   const catSel=w?catOf(w).k:'チケット';
   let h=`<h2>${w?'支出を直す':'支出を追加'}</h2>`;
   if(!w)h+=`<div class="chips" style="margin-bottom:12px"><button class="chip ${personal?'':'on'}" onclick="openExpense(null,'${esc(eid)}','shared')">みんなで割り勘</button><button class="chip ${personal?'on':''}" onclick="openExpense(null,'${esc(eid)}','personal')">自分だけの支出</button></div>`;
   if(personal){
-    h+=`<p class="muted" style="margin:-4px 0 10px">チケット代・CD・グッズなど、割り勘にしない自分の支出です。精算には入らず、集計の「総支出」に入ります。</p>`;
-    h+=`<div class="fl">よく買うもの</div><div class="chips" style="flex-wrap:wrap">${PRESETS.map(p=>`<button class="chip ${w&&w.item===p.k?'on':''}" onclick="pickPreset('${p.k}')">${esc(p.label)} ¥${p.unit.toLocaleString()}</button>`).join('')}</div><input type="hidden" id="xItem" value="${w&&w.item?esc(w.item):''}">`;
+    if(!w)h+=`<p class="muted" style="margin:-4px 0 10px">割り勘にしない自分の支出（精算には入りません）</p>`;
+    h+=`<div class="fl">よく買うもの</div><div class="chips pchips">${PRESETS.map(p=>`<button class="chip ${w&&w.item===p.k?'on':''}" onclick="pickPreset('${p.k}')">${esc(p.label)} ¥${p.unit.toLocaleString()}</button>`).join('')}</div><input type="hidden" id="xItem" value="${w&&w.item?esc(w.item):''}">`;
   }
   h+=`<div class="fg"><div class="fl">イベント${personal?'（関係なければ「なし」）':''}</div><select class="fi" id="xEv">${personal?`<option value="">なし</option>`:''}${opts.map(e=>`<option value="${e.id}" ${e.id===eid?'selected':''}>${fmtDate(e.date)} ${esc(e.name)}</option>`).join('')}</select>${opts.length||personal?'':'<div class="muted" style="margin-top:4px">先に予定タブでイベントに参加の印を付けてください</div>'}</div>`;
   h+=`<div class="fg"><div class="fl">内容</div><input class="fi" id="xName" value="${w?esc(rawName(w)):''}" placeholder="${personal?'例：2ndアルバム 通常盤':'例：帰りの高速代'}"></div>`;
@@ -972,7 +992,7 @@ function saveExpense(wid,personal){
     const rec={eventId:eid,name,amount,payer,targets:[payer],personal:true,cat:$('xCat').value,date:per?'':($('xDate').value||todayStr()),period:per||undefined,approx:per?true:undefined,item:$('xItem').value||'',unit:unit||amount,qty};
     if(!per){delete rec.period;delete rec.approx;}
     if(wid){const ow=db.warikan.find(x=>x.id===wid);Object.assign(ow,rec);if(!per){delete ow.period;delete ow.approx;}}else db.warikan.push({id:'pv-'+uid(),note:'',...rec});
-    setMe(payer);save();eid?openEvent(eid):closeSheet();toast('保存しました');return;
+    setMe(payer);save();if(!afterSave())eid?openEvent(eid):closeSheet();toast('保存しました');return;
   }
   const targets=[...document.querySelectorAll('#xT .tg.on')].map(b=>b.dataset.id);
   if(!eid||!name||amount<=0||!targets.length){toast('イベント・内容・金額・割る人を入れてください');return;}
@@ -986,7 +1006,7 @@ function openBulk(mid,per){
   mid=mid||getMe()||cfg.members[0].id;per=per||'1st';
   const P=periodOf(per);
   const cur=k=>{const w=db.warikan.find(x=>x.id===`bulk-${per}-${k}-${mid}`);return w?qtyOf(w):0;};
-  let h=`<h2>まとめて入力（目安）</h2><p class="muted" style="margin-bottom:12px">覚えている範囲のおおよその数で大丈夫です。イベントごとに入れた分とは別に足されます（同じ分を両方に入れないでください）。</p>`;
+  let h=`<h2>まとめて入力（目安）</h2><p class="muted" style="margin-bottom:12px">おおよその数でOK。日付つきの記録とは別に足されます。</p>`;
   h+=`<div class="grid g2"><div class="fg"><div class="fl">誰の分</div><select class="fi" onchange="openBulk(this.value,'${per}')">${cfg.members.map(m=>`<option value="${m.id}" ${m.id===mid?'selected':''}>${esc(m.name)}</option>`).join('')}</select></div>
     <div class="fg"><div class="fl">時期</div><select class="fi" onchange="openBulk('${mid}',this.value)">${PERIODS.map(p=>`<option value="${p.k}" ${p.k===per?'selected':''}>${esc(p.short)}</option>`).join('')}</select></div></div>`;
   h+=`<div class="muted" style="margin:-4px 0 10px">${esc(P.label)}</div><div class="card" style="padding:6px 12px">`;
@@ -999,14 +1019,39 @@ function saveBulk(mid,per){
   document.querySelectorAll('.bulkq').forEach(inp=>{
     const k=inp.dataset.k,p=presetOf(k),q=Math.max(0,Math.round(+inp.value||0)),id=`bulk-${per}-${k}-${mid}`,i=db.warikan.findIndex(x=>x.id===id);
     if(!q){if(i>=0)db.warikan.splice(i,1);return;}
-    const rec={id,eventId:'',name:p.name,payer:mid,targets:[mid],personal:true,approx:true,period:per,item:k,unit:p.unit,qty:q,amount:p.unit*q,cat:p.cat,date:'',note:'目安（まとめて入力）'};
+    const unit=(i>=0&&+db.warikan[i].unit)||p.unit;
+    const rec={id,eventId:'',name:p.name,payer:mid,targets:[mid],personal:true,approx:true,period:per,item:k,unit,qty:q,amount:unit*q,cat:p.cat,date:'',note:'目安（まとめて入力）'};
     if(i>=0)db.warikan[i]=rec;else db.warikan.push(rec);n++;
   });
-  setMe(mid);closeSheet();save();toast('保存しました');
+  setMe(mid);save();if(!afterSave())closeSheet();toast('保存しました');
 }
-function pickPreset(k){const p=presetOf(k);$('xItem').value=k;$('xName').value=p.name;$('xUnit').value=p.unit;if(!(+$('xQty').value))$('xQty').value=1;$('xCat').value=p.cat;calcAmt();document.querySelectorAll('.sheet .chips .chip').forEach(c=>c.classList.toggle('on',c.textContent.startsWith(p.label)));}
+function pickPreset(k){const p=presetOf(k);$('xItem').value=k;$('xName').value=p.name;$('xUnit').value=p.unit;if(!(+$('xQty').value))$('xQty').value=1;$('xCat').value=p.cat;calcAmt();document.querySelectorAll('.sheet .pchips .chip').forEach(c=>c.classList.toggle('on',c.textContent.startsWith(p.label)));}
 function calcAmt(){const u=+$('xUnit').value||0,q=+$('xQty').value||0;if(u&&q)$('xAmt').value=u*q;}
-function deleteExpense(wid){if(!confirm('この支出を削除しますか？'))return;const w=db.warikan.find(x=>x.id===wid);db.warikan=db.warikan.filter(x=>x.id!==wid);save();w&&w.eventId?openEvent(w.eventId):closeSheet();}
+function deleteExpense(wid){if(!confirm('この支出を削除しますか？'))return;const w=db.warikan.find(x=>x.id===wid);db.warikan=db.warikan.filter(x=>x.id!==wid);save();if(!afterSave())w&&w.eventId?openEvent(w.eventId):closeSheet();toast('削除しました');}
+// 保存後に戻る画面（CD・スペメの一覧から開いたときなど）
+function afterSave(){const f=ui.after;ui.after=null;if(f){f();return true;}return false;}
+// ── CD・スペースメイクの記録一覧（1件ずつ直せる） ──
+const GOODS_GROUPS={'1st':['1stアルバム','枚','cd1-takaneko'],'2nd':['2ndアルバム','枚','cd2-takaneko'],'sm':['スペースメイク','回','spacemake']};
+function openGoods(mid,g){
+  const [title,unitLbl,def]=GOODS_GROUPS[g],m=member(mid);
+  const list=db.warikan.filter(w=>w.personal&&w.payer===mid&&w.item&&presetOf(w.item)&&presetOf(w.item).group===g)
+    .sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(a.period||'').localeCompare(b.period||''));
+  const tq=list.reduce((s,w)=>s+qtyOf(w),0),ta=list.reduce((s,w)=>s+(+w.amount||0),0);
+  const again=`openGoods('${mid}','${g}')`;
+  let h=`<h2>${esc(m.name)}の${title}</h2><div class="muted" style="margin-bottom:12px">合計 ${tq}${unitLbl}・${yen(ta)}　行をタップすると内容・日付・時期を直せます</div>`;
+  h+=list.length?`<div class="card" style="padding:4px 12px">${list.map(w=>{const e=evById(w.eventId);return `<div class="row"><span style="min-width:0;flex:1" onclick="ui.after=()=>${again};openExpense('${w.id}')"><span style="display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(presetOf(w.item).label.replace(/^(1st|2nd)アルバム /,''))}${w.approx?' <span class="tag t-amber">目安</span>':''}</span><span class="muted">${e?esc(fmtDate(e.date)+' '+e.name):whenLabel(w)}・${yen(w.unit||presetOf(w.item).unit)}</span></span>
+      <span style="display:flex;align-items:center;gap:4px"><button class="btn btn-sm" onclick="stepGoods('${w.id}',-1,'${mid}','${g}')">−</button><b style="min-width:28px;text-align:center">${qtyOf(w)}</b><button class="btn btn-sm" onclick="stepGoods('${w.id}',1,'${mid}','${g}')">＋</button></span></div>`;}).join('')}</div>`
+    :`<div class="empty">まだ記録がありません</div>`;
+  h+=`<div class="grid g2" style="margin-top:12px"><button class="btn btn-pink" onclick="ui.after=()=>${again};openExpense(null,'','personal','${def}','${mid}')">＋日付つきで追加</button><button class="btn" onclick="ui.after=()=>${again};openBulk('${mid}')">時期ごとの目安</button></div>`;
+  openSheet(h);
+}
+function stepGoods(id,d,mid,g){
+  const w=db.warikan.find(x=>x.id===id);if(!w)return;
+  const q=qtyOf(w)+d;
+  if(q<=0){if(!confirm('この記録を消しますか？'))return;db.warikan=db.warikan.filter(x=>x.id!==id);}
+  else{const unit=+w.unit||presetOf(w.item).unit;w.qty=q;w.unit=unit;w.amount=unit*q;}
+  save();openGoods(mid,g);
+}
 
 // ════════ Walica 取り込み（Walicaの「CSVでダウンロード」） ════════
 let wkI=null;
@@ -1087,12 +1132,16 @@ async function checkSharedCsv(){
 }
 
 // ════════ タブ・インストール ════════
-function go(p){
+const RENDER={home:()=>renderHome(),cal:()=>renderCal(),tk:()=>renderTk(),me:()=>renderMe(),pay:()=>renderPay(),stat:()=>renderStat(),ai:()=>renderAi(),set:()=>renderSet()};
+function go(p,fromPop){
   if(p==='money')p=ui.moneySeg||'pay';if(p==='pay'||p==='stat')ui.moneySeg=p;
-  ui.tab=p;document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('on',x.id==='p-'+p));
+  let replaced=false;
+  if(sheetOpen()&&!fromPop){ui.after=null;$('sheetBg').classList.remove('show');if(history.state&&history.state.sheet){try{history.replaceState({tab:p},'');}catch(e){}replaced=true;}}
+  if(!fromPop&&!replaced&&p!==ui.tab){try{history.pushState({tab:p},'');}catch(e){}}
+  ui.tab=p;(RENDER[p]||(()=>{}))();renderMeBtn();document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('on',x.id==='p-'+p));
   const navKey=(p==='pay'||p==='stat')?'money':p;
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===navKey));
-  $('fab').classList.toggle('show',['pay','home','stat'].includes(p));document.querySelector('.main').scrollTop=0;
+  $('fab').classList.toggle('show',['pay','home','stat','me'].includes(p));document.querySelector('.main').scrollTop=0;
 }
 document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.p)));
 let installPrompt=null;
