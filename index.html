@@ -397,7 +397,7 @@ function transfers(bal){
   return out;
 }
 const unsettledExp=()=>db.warikan.filter(w=>{if(w.personal)return false;const e=evById(w.eventId);return!(e&&e.settled);});
-const expDate=w=>{if(w.period)return'';const e=evById(w.eventId);return(e&&e.date)||w.date||'';};
+const expDate=w=>{if(w.period||w.year)return'';const e=evById(w.eventId);return(e&&e.date)||w.date||'';};
 // 日付を覚えていない分は「時期」でまとめて入れる（年の集計は時期の年に入れる。時期不明は全期間だけに入る）
 const PERIODS=[
   {k:'1st',label:'1stアルバム期（2025年秋〜2026年1月）',short:'1stアルバム期',year:'2025',items:['cd1-takaneko','cd1-limited','cd1-special','spacemake']},
@@ -405,8 +405,9 @@ const PERIODS=[
   {k:'all',label:'時期不明（通算）',short:'時期不明',year:'',items:['cd1-takaneko','cd1-limited','cd1-special','cd2-takaneko','cd2-limited','spacemake']},
 ];
 const periodOf=k=>PERIODS.find(p=>p.k===k);
-const expYear=w=>w.period?((periodOf(w.period)||{}).year||''):yearOf(expDate(w));
-const whenLabel=w=>w.period?`${(periodOf(w.period)||{}).short||'時期不明'}（目安）`:fmtDate(expDate(w));
+const yearOpts=()=>{const y=new Date().getFullYear();return[String(y),String(y-1),String(y-2)];};
+const expYear=w=>w.year?String(w.year):w.period?((periodOf(w.period)||{}).year||''):yearOf(expDate(w));
+const whenLabel=w=>w.year?`${w.year}年（目安）`:w.period?`${(periodOf(w.period)||{}).short||'時期不明'}（目安）`:fmtDate(expDate(w));
 const yearOf=s=>s?s.slice(0,4):'';
 
 // ════════ 画面 ════════
@@ -475,7 +476,7 @@ function renderHome(){
     const n=dlDaysTo(hero.date),att=attendees(hero),dl=(hero.deadlines||[]).filter(d=>!d.done&&dlDays(d)>=0).sort((a,b)=>a.date.localeCompare(b.date))[0];
     h+=`<div class="hero" onclick="openEvent('${hero.id}')"><div class="k">${isAtt(hero)?'次に行く':'次の'}${esc(hero.type||'予定')}</div>
       <div class="cd">${n===0?'今日！':n===1?'明日！':`あと${n}<small>日</small>`}</div>
-      <div class="n">${esc(hero.name)}</div><div class="s">${fmtDate(hero.date)}${hero.venue?'・'+esc(hero.venue):''}</div>
+      <div class="n">${esc(hero.name)}</div><div class="s">${fmtDate(hero.date)}${hero.venue?'・'+esc(hero.venue):''}${(()=>{const x=tripEstimate(hero);return x?`<br>💡 1人あたり約${yen(x.amount)}かかりそう`:'';})()}</div>
       <div class="ft">${att.length?memberDots(att):'<span style="font-size:12px;opacity:.9">タップして行く人を選ぶ</span>'}${dl?`<span class="bdg">⏰ ${esc(dl.label)} ${dlDays(dl)===0?'今日':'あと'+dlDays(dl)+'日'}</span>`:''}</div></div>`;
   }
   h+=linksHtml(TK_LINKS);
@@ -519,6 +520,8 @@ function renderMe(){
     <div class="s">${Y==='all'?'全期間':Y+'年'}の自分の負担${est?`（チケット推定 ${yen(est)} を含む）`:''}</div>
     <div class="ft" style="gap:14px;font-size:12px;font-weight:800"><span>🎤 ${evs.length}回</span><span>🚗 ${km(mkm)}</span>${drove?`<span>運転 ${drove}回</span>`:''}${evs.length?`<span>1回 ${yen(total/evs.length)}</span>`:''}</div></div>`;
   h+=`<div class="chips">${[['all','全期間']].concat(years.map(y=>[y,y+'年'])).map(([k,l])=>`<button class="chip ${Y===k?'on':''}" onclick="ui.meYear='${k}';renderMe()">${l}</button>`).join('')}</div>`;
+  const wy=Y==='all'?String(new Date().getFullYear()):Y;
+  h+=`<button class="btn btn-full" style="margin-bottom:12px;background:linear-gradient(135deg,#fff,#fde7f0);border:none;box-shadow:var(--shadow);font-size:14px" onclick="openWrapped('${mid}','${wy}')">🎁 ${wy}年の推し活ふりかえりを見る</button>`;
   // 精算
   const tr=transfers(balances(unsettledExp()).bal).filter(x=>x.from===mid||x.to===mid);
   h+=`<div class="card" onclick="go('pay')">${tr.length?tr.map(x=>`<div class="row"><span>${x.from===mid?`💸 ${esc(member(x.to).name)}に払う`:`💰 ${esc(member(x.from).name)}から受け取る`}</span><span class="r ${x.from===mid?'neg':'pos'}">${yen(x.amount)}</span></div>`).join(''):'<div class="muted">未精算はありません 🎉</div>'}</div>`;
@@ -549,6 +552,42 @@ function renderMe(){
   el.innerHTML=h;
 }
 async function setOshi(mid,oid){const m=cfg.members.find(x=>x.id===mid);if(!m)return;m.oshi=m.oshi===oid?'':oid;saveCfgLocal();renderMe();renderHome();try{await gasPost('saveCfg',{members:cfg.members});}catch(e){toast('保存できませんでした: '+e.message);}}
+
+// ════════ 遠征費の見積もり（過去の似た距離の遠征から） ════════
+function perPersonCost(e,mid){return expOf(e).reduce((s,w)=>s+shareOf(w,mid),0)+estTicket(e,mid);}
+function tripEstimate(e){
+  const o=oneWay(e);if(o==null||isOnline(e))return null;
+  const t=todayStr();
+  const past=db.events.filter(x=>x.date<t&&isAtt(x)&&oneWay(x)!=null&&expOf(x).length&&x.id!==e.id)
+    .map(x=>{const a=attendees(x);return{x,d:Math.abs(oneWay(x)-o),c:a.reduce((s,m)=>s+perPersonCost(x,m),0)/a.length};})
+    .filter(r=>r.c>0&&r.d<=Math.max(60,o*0.4)).sort((a,b)=>a.d-b.d).slice(0,5);
+  if(past.length<2)return null;
+  const cs=past.map(r=>r.c).sort((a,b)=>a-b),med=cs[Math.floor(cs.length/2)];
+  return{amount:Math.round(med/100)*100,n:past.length,min:cs[0],max:cs[cs.length-1],near:past.map(r=>r.x)};
+}
+// ════════ 1年のふりかえり ════════
+function openWrapped(mid,Y){
+  const m=member(mid),t=todayStr();
+  const evs=db.events.filter(e=>yearOf(e.date)===Y&&e.date<=t&&e.attend&&e.attend[mid]).sort((a,b)=>a.date.localeCompare(b.date));
+  const ex=db.warikan.filter(w=>expYear(w)===Y&&shareOf(w,mid)>0);
+  const total=ex.reduce((s,w)=>s+shareOf(w,mid),0)+evs.reduce((s,e)=>s+estTicket(e,mid),0);
+  const kmv=evs.reduce((s,e)=>s+memberKm(e,mid),0);
+  const byEv=evs.map(e=>({e,c:perPersonCost(e,mid)})).sort((a,b)=>b.c-a.c);
+  const venues={};evs.forEach(e=>{if(e.venue&&!isOnline(e))venues[e.venue]=(venues[e.venue]||0)+1;});
+  const topV=Object.entries(venues).sort((a,b)=>b[1]-a[1])[0];
+  const mon={};evs.forEach(e=>{const k=+e.date.slice(5,7);mon[k]=(mon[k]||0)+1;});
+  const topM=Object.entries(mon).sort((a,b)=>b[1]-a[1])[0];
+  const kinds={};evs.forEach(e=>{const k=e.type||'その他';kinds[k]=(kinds[k]||0)+1;});
+  const oshi=TK_MEMBERS.find(x=>x.id===m.oshi);
+  const card=(icon,label,val,sub)=>`<div class="tile" style="text-align:center;padding:16px 10px"><div style="font-size:26px">${icon}</div><div class="l" style="margin-top:4px">${label}</div><div class="v" style="font-size:22px;margin-top:2px">${val}</div>${sub?`<div class="muted" style="margin-top:2px">${sub}</div>`:''}</div>`;
+  let h=`<div class="hero" style="text-align:center;background:linear-gradient(135deg,${m.color},${oshi?oshi.color:'#e0528a'})"><div class="k">${esc(m.name)}の</div><div class="cd" style="font-size:24px">${Y}年 推し活ふりかえり</div><div class="s">${oshi?`推し ${esc(oshi.name)} と過ごした1年`:'高嶺のなでしこと過ごした1年'}</div></div>`;
+  if(!evs.length&&!total){openSheet(h+`<div class="empty">この年の記録はまだありません</div>`);return;}
+  h+=`<div class="mini">${card('🎤','会いに行った',evs.length+'回',Object.entries(kinds).map(([k,v])=>k+v).join('・'))}${card('💴','使ったお金',yen(total),evs.length?'1回あたり '+yen(total/evs.length):'')}
+    ${card('🚗','移動した距離',km(kmv),kmv>=500?`東京⇄大阪 約${Math.round(kmv/1000)}往復`:'')}${card('📍','いちばん通った会場',topV?esc(topV[0]):'—',topV?topV[1]+'回':'')}
+    ${card('📅','いちばん忙しかった月',topM?topM[0]+'月':'—',topM?topM[1]+'回':'')}${card('🏆','いちばんお金をかけた',byEv[0]?yen(byEv[0].c):'—',byEv[0]?esc(byEv[0].e.name):'')}</div>`;
+  if(evs.length)h+=`<div class="sec">はじまりと、いちばん最近</div><div class="card" style="padding:4px 14px"><div class="row"><span>🌱 ${esc(evs[0].name)}</span><span class="muted">${fmtDate(evs[0].date)}</span></div>${evs.length>1?`<div class="row"><span>✨ ${esc(evs[evs.length-1].name)}</span><span class="muted">${fmtDate(evs[evs.length-1].date)}</span></div>`:''}</div>`;
+  openSheet(h);
+}
 
 function renderMeBtn(){const b=$('meBtn');if(!b)return;const m=member(meId());b.innerHTML=`<span style="width:28px;height:28px;border-radius:50%;background:${m.color};color:#fff;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center">${esc((m.name||'?').slice(0,1))}</span>`;}
 function renderTk(){
@@ -823,9 +862,12 @@ function renderSet(){
   h+=`<div class="sec">AIチャット</div><div class="card"><div style="margin-bottom:8px">${cfg.hasAiKey?'✅ APIキー登録済み':'未登録'} <span class="muted">${cfg.aiLimit?`（今日 ${cfg.aiUsed||0}/${cfg.aiLimit}回）`:''}</span></div>
     <div class="fg"><input class="fi" id="aiKeyIn" type="password" autocomplete="off" placeholder="sk-ant-…（入れ替えるときだけ入力）"></div><button class="btn btn-full" onclick="saveAiKey()">APIキーを保存</button>
     <div class="muted" style="margin-top:8px;line-height:1.6">キーは共有データ側（GAS）にだけ保存され、スマホやリンクには残りません。1人が登録すれば全員使えます。使うモデルは一番安いClaude Haikuです。</div></div>`;
+  h+=cfg.gasUrl?`<div class="sec">スマホのカレンダーに表示</div><div class="card"><div class="muted" style="margin-bottom:8px;line-height:1.6">自分が行くイベントを、Googleカレンダーなどに自動で表示できます（予定を変えると数時間で反映）。</div>
+    <button class="btn btn-full" onclick="copyIcs()">📅 カレンダー用URLをコピー</button>
+    <div class="muted" style="margin-top:8px;line-height:1.6">Googleカレンダー（パソコン）→ 左の「他のカレンダー」の＋ →「URLで追加」に貼り付け</div></div>`:'';
   h+=`<div class="sec">予定の取り込み</div><div class="card"><div class="muted" style="margin-bottom:8px">高嶺のなでしこの予定は「たかねこの」から毎朝と、アプリを開いたとき（6時間おき）に自動で取り込みます。</div><button class="btn btn-full" onclick="refreshSchedule()">今すぐ最新にする</button></div>`;
   h+=`<div class="sec">アプリ</div><div class="card"><button class="btn btn-pink btn-full" id="installBtn" style="display:${installPrompt?'flex':'none'};margin-bottom:8px" onclick="installApp()">📲 アプリをインストール</button><div class="muted">Android：Chromeの「⋮」→「アプリをインストール」<br>iPhone：Safariの共有ボタン →「ホーム画面に追加」</div></div>
-    <div class="muted" style="text-align:center;margin:16px 0">推し活マネージャー v7.2</div>`;
+    <div class="muted" style="text-align:center;margin:16px 0">推し活マネージャー v7.3</div>`;
   $('p-set').innerHTML=h;
 }
 function copyInvite(){const link=location.origin+location.pathname+'?'+new URLSearchParams({g:btoa(cfg.gasUrl)});navigator.clipboard.writeText(link).then(()=>toast('招待リンクをコピーしました'));}
@@ -836,6 +878,7 @@ async function saveBase(){
 async function saveAiKey(){const k=($('aiKeyIn').value||'').trim();if(!k)return;try{await gasPost('setAiKey',{apiKey:k});cfg.hasAiKey=true;renderSet();renderAi();toast('APIキーを保存しました');}catch(e){toast('保存できませんでした: '+e.message);}}
 async function saveEmails(){const emails={};document.querySelectorAll('.mailIn').forEach(i=>{const v=i.value.trim();if(v)emails[i.dataset.id]=v==='-'?'':v;});if(!Object.keys(emails).length){toast('アドレスを入れてください');return;}
   try{const r=await gasPost('saveCfg',{emails});cfg.emailSet=r.cfg.emailSet;cfg.reminderOn=r.cfg.reminderOn;renderSet();toast('保存しました');}catch(e){toast('保存できませんでした: '+e.message);}}
+function copyIcs(){const me=meId();const u=cfg.gasUrl+'?action=ics&m='+encodeURIComponent(me);navigator.clipboard.writeText(u).then(()=>toast(member(me).name+'さんのカレンダー用URLをコピーしました'),()=>{prompt('このURLをコピーしてください',u);});}
 async function saveMembers(){try{await gasPost('saveCfg',{members:cfg.members});saveCfgLocal();render();toast('保存しました');}catch(e){toast('保存できませんでした: '+e.message);}}
 async function refreshSchedule(){try{toast('取り込み中…');const r=await gasPost('refreshSchedule');await syncNow(true);toast(`取り込みました（新規 ${r.added}件・更新 ${r.updated}件）`);}catch(e){toast('取り込めませんでした: '+e.message);}}
 
@@ -868,6 +911,7 @@ function openEvent(id){
   const att=attendees(e);
   let h=`<h2>${esc(e.name)}</h2><div class="ev-s" style="margin-bottom:12px">${typeTag(e)}<span class="tag">${fmtDate(e.date)}</span>${e.venue?`<span class="tag">📍${esc(e.venue)}</span>`:''}${e.tags?`<span class="tag">${esc(e.tags)}</span>`:''}${e.url?`<a class="tag t-blue" href="${esc(e.url)}" target="_blank" rel="noopener">詳細</a>`:''}</div>`;
   h+=`<div class="fg"><div class="fl">行く人・行った人</div><div class="toggles">${cfg.members.map(m=>`<button class="tg ${e.attend&&e.attend[m.id]?'on':''}" style="${e.attend&&e.attend[m.id]?`background:${m.color};border-color:${m.color}`:''}" onclick="toggleAttend('${e.id}','${m.id}')">${esc(m.name)}</button>`).join('')}</div></div>`;
+  if(e.date>=todayStr()){const est=tripEstimate(e);if(est)h+=`<div class="card" style="background:#fff7e8;box-shadow:none;margin-top:4px"><div style="font-size:13px;line-height:1.6">💡 <b>1人あたり約${yen(est.amount)}</b>かかりそう<br><span class="muted">片道${km(oneWay(e))}前後の過去の遠征${est.n}件から（${yen(est.min)}〜${yen(est.max)}）</span></div></div>`;}
   const dls=(e.deadlines||[]).slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
   h+=`<div class="sec" style="margin-top:6px">締切 <button class="btn btn-sm" onclick="openDeadline('${e.id}')">＋締切</button></div>`;
   h+=dls.length?`<div class="card" style="padding:6px 12px">${dls.map(d=>`<div class="row"><span style="min-width:0;${d.done?'opacity:.5;text-decoration:line-through':''}"><b>${esc(d.label)}</b> ${dlBadge(d)}<br><span class="muted">${fmtDate(d.date)}${d.time?' '+esc(d.time):''}${d.members&&d.members.length?'・'+d.members.map(x=>esc(member(x).name)).join('・'):''}</span></span><span style="display:flex;gap:4px"><button class="btn btn-sm ${d.done?'':'btn-pink'}" onclick="toggleDl('${e.id}','${d.id}')">${d.done?'戻す':'済'}</button><button class="btn btn-sm" onclick="delDl('${e.id}','${d.id}')">✕</button></span></div>`).join('')}</div>`
@@ -974,7 +1018,7 @@ function openExpense(wid,eventId,mode,presetHint,payerHint){
     <div class="fg"><div class="fl">${personal?'誰の支出':'立て替えた人'}</div><select class="fi" id="xPayer">${cfg.members.map(m=>`<option value="${m.id}" ${(w?w.payer:personal?me:'')===m.id?'selected':''}>${esc(m.name)}</option>`).join('')}</select></div></div>`;
   if(personal){
     h+=`<div class="grid g2"><div class="fg"><div class="fl">種類</div><select class="fi" id="xCat">${[...CATS,OTHER].map(c=>`<option ${c.k===catSel?'selected':''}>${c.k}</option>`).join('')}</select></div>
-      <div class="fg"><div class="fl">いつ（イベントなしのとき）</div><select class="fi" id="xPeriod" onchange="$('xDate').style.display=this.value?'none':''"><option value="">日付を指定</option>${PERIODS.map(p=>`<option value="${p.k}" ${w&&w.period===p.k?'selected':''}>${esc(p.short)}（目安）</option>`).join('')}</select><input class="fi" type="date" id="xDate" style="margin-top:6px;${w&&w.period?'display:none':''}" value="${w&&w.date?w.date:t}"></div></div>`;
+      <div class="fg"><div class="fl">いつ（イベントなしのとき）</div><select class="fi" id="xPeriod" onchange="$('xDate').style.display=this.value?'none':''"><option value="">日付を指定</option>${yearOpts().map(y=>`<option value="y${y}" ${w&&String(w.year)===y?'selected':''}>${y}年のどこか（目安）</option>`).join('')}${PERIODS.map(p=>`<option value="${p.k}" ${w&&w.period===p.k?'selected':''}>${esc(p.short)}（目安）</option>`).join('')}</select><input class="fi" type="date" id="xDate" style="margin-top:6px;${w&&(w.period||w.year)?'display:none':''}" value="${w&&w.date?w.date:t}"></div></div>`;
   }else{
     h+=`<div class="fg"><div class="fl">割る人</div><div class="toggles" id="xT">${cfg.members.map(m=>{const on=defT.includes(m.id);return `<button class="tg ${on?'on':''}" data-id="${m.id}" style="${on?`background:${m.color};border-color:${m.color}`:''}" onclick="this.classList.toggle('on');this.style.background=this.classList.contains('on')?'${m.color}':'';this.style.borderColor=this.classList.contains('on')?'${m.color}':''">${esc(m.name)}</button>`;}).join('')}</div></div>`;
   }
@@ -988,10 +1032,10 @@ function saveExpense(wid,personal){
   if(personal){
     if(!name||amount<=0){toast('内容と金額を入れてください');return;}
     const unit=Math.round(+$('xUnit').value||0),qty=Math.max(1,Math.round(+$('xQty').value||1));
-    const per=eid?'':$('xPeriod').value;
-    const rec={eventId:eid,name,amount,payer,targets:[payer],personal:true,cat:$('xCat').value,date:per?'':($('xDate').value||todayStr()),period:per||undefined,approx:per?true:undefined,item:$('xItem').value||'',unit:unit||amount,qty};
-    if(!per){delete rec.period;delete rec.approx;}
-    if(wid){const ow=db.warikan.find(x=>x.id===wid);Object.assign(ow,rec);if(!per){delete ow.period;delete ow.approx;}}else db.warikan.push({id:'pv-'+uid(),note:'',...rec});
+    const sel=eid?'':$('xPeriod').value,yr=/^y\d{4}$/.test(sel)?sel.slice(1):'',per=yr?'':sel;
+    const rec={eventId:eid,name,amount,payer,targets:[payer],personal:true,cat:$('xCat').value,date:(per||yr)?'':($('xDate').value||todayStr()),period:per||undefined,year:yr||undefined,approx:(per||yr)?true:undefined,item:$('xItem').value||'',unit:unit||amount,qty};
+    ['period','year','approx'].forEach(k=>{if(rec[k]===undefined)delete rec[k];});
+    if(wid){const ow=db.warikan.find(x=>x.id===wid);['period','year','approx'].forEach(k=>delete ow[k]);Object.assign(ow,rec);}else db.warikan.push({id:'pv-'+uid(),note:'',...rec});
     setMe(payer);save();if(!afterSave())eid?openEvent(eid):closeSheet();toast('保存しました');return;
   }
   const targets=[...document.querySelectorAll('#xT .tg.on')].map(b=>b.dataset.id);
