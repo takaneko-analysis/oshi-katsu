@@ -2,12 +2,12 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="推し活">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#c94b7b">
+<meta name="robots" content="noindex, nofollow">
 <title>推し活マネージャー｜高嶺のなでしこ</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -15,536 +15,158 @@
 <style>
 :root{
   --pink:#c94b7b;--pink-light:#fbeaf0;--pink-dark:#8b2d55;
-  --blue:#2563a8;--blue-light:#e8f0fb;
-  --green:#2a7a4b;--green-light:#e8f5ee;
-  --amber:#92520a;--amber-light:#fdf0dc;
-  --red:#b91c1c;--red-light:#fef2f2;
-  --gray:#64748b;--gray-light:#f8fafc;
-  --border:#e2e8f0;--text:#1e293b;--text-muted:#64748b;
-  --white:#fff;--radius:14px;--radius-sm:10px;
-  --nav-h:60px;--header-h:54px;
+  --blue:#2563a8;--blue-light:#e8f0fb;--green:#2a7a4b;--green-light:#e8f5ee;
+  --amber:#92520a;--amber-light:#fdf0dc;--red:#b91c1c;--red-light:#fef2f2;
+  --gray:#64748b;--bg:#f1f5f9;--border:#e2e8f0;--text:#1e293b;--muted:#64748b;--white:#fff;
+  --r:14px;--rs:10px;--nav-h:58px;--hdr-h:52px;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;font-family:'Hiragino Sans','Noto Sans JP',sans-serif;background:#f1f5f9;color:var(--text);font-size:15px}
-
-/* ── Header ── */
-.hdr{position:fixed;top:0;left:0;right:0;height:var(--header-h);background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 14px;gap:10px;z-index:100;box-shadow:0 1px 4px rgba(0,0,0,0.06)}
-.hdr-logo{width:32px;height:32px;border-radius:50%;background:var(--pink-light);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
-.hdr-text{flex:1;min-width:0}
-.hdr-title{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hdr-sub{font-size:10px;color:var(--text-muted)}
-.hdr-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
-.alert-btn{background:var(--red-light);color:var(--red);font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;display:none;align-items:center;gap:3px;cursor:pointer;border:none;white-space:nowrap}
-.alert-btn.show{display:flex}
-.sync-pill{font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px;border:none;white-space:nowrap;background:var(--gray-light);color:var(--text-muted);cursor:pointer}
-.sync-pill.ok{background:var(--green-light);color:var(--green)}
-.sync-pill.busy{background:var(--blue-light);color:var(--blue)}
-.sync-pill.ng{background:var(--red-light);color:var(--red)}
-.dash-link{background:var(--blue-light);color:var(--blue);font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;border:none;cursor:pointer;white-space:nowrap;text-decoration:none;display:flex;align-items:center;gap:3px}
-
-/* ── Bottom Nav ── */
-.nav{position:fixed;bottom:0;left:0;right:0;background:var(--white);border-top:1px solid var(--border);display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -1px 4px rgba(0,0,0,0.06)}
-.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;color:var(--text-muted);font-size:9px;font-weight:600;padding:7px 2px calc(7px + env(safe-area-inset-bottom));border:none;background:none;min-height:var(--nav-h)}
-.nav-item.on{color:var(--pink)}
-.nav-item svg{width:21px;height:21px;stroke-width:1.8}
-
-/* ── Scroll Area ── */
-.scroll-area{position:fixed;top:var(--header-h);bottom:var(--nav-h);left:0;right:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px env(safe-area-inset-bottom)}
+html,body{height:100%;font-family:'Hiragino Sans','Noto Sans JP',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:15px}
+body{overflow:hidden}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+.hdr{position:fixed;top:0;left:0;right:0;height:calc(var(--hdr-h) + env(safe-area-inset-top));padding:env(safe-area-inset-top) 14px 0;background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;z-index:50}
+.hdr h1{font-size:15px;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr h1 small{display:block;font-size:10px;color:var(--muted);font-weight:600}
+.pill{font-size:10px;font-weight:700;padding:4px 9px;border-radius:999px;border:none;background:#eef2f6;color:var(--muted)}
+.pill.ok{background:var(--green-light);color:var(--green)}.pill.busy{background:var(--blue-light);color:var(--blue)}.pill.ng{background:var(--red-light);color:var(--red)}
+.main{position:fixed;top:calc(var(--hdr-h) + env(safe-area-inset-top));bottom:calc(var(--nav-h) + env(safe-area-inset-bottom));left:0;right:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 24px}
 .panel{display:none}.panel.on{display:block}
-
-/* ── Cards ── */
-.card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,0.05)}
-
-/* ── Stats ── */
-.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-.stat-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;box-shadow:0 1px 4px rgba(0,0,0,0.05)}
-.stat-icon{font-size:18px;margin-bottom:4px}
-.stat-val{font-size:20px;font-weight:800;color:var(--text);line-height:1.1}
-.stat-label{font-size:11px;color:var(--text-muted);margin-top:3px}
-
-/* ── Section title ── */
-.sec{font-size:11px;font-weight:700;color:var(--text-muted);letter-spacing:0.5px;text-transform:uppercase;margin:14px 0 8px;display:flex;justify-content:space-between;align-items:center}
-
-/* ── Tags ── */
-.tag{font-size:11px;padding:3px 8px;border-radius:999px;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;gap:3px}
-.t-pink{background:var(--pink-light);color:var(--pink-dark)}
-.t-blue{background:var(--blue-light);color:var(--blue)}
-.t-amber{background:var(--amber-light);color:var(--amber)}
-.t-green{background:var(--green-light);color:var(--green)}
-.t-red{background:var(--red-light);color:var(--red)}
-.t-gray{background:#f1f5f9;color:var(--gray);border:1px solid var(--border)}
-
-/* ── Buttons ── */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 18px;border-radius:var(--radius-sm);font-size:13px;font-weight:700;cursor:pointer;border:1px solid var(--border);background:var(--white);color:var(--text);font-family:inherit;-webkit-appearance:none;transition:opacity .15s}
-.btn:active{opacity:.7}
-.btn-pink{background:var(--pink);color:#fff;border-color:var(--pink)}
-.btn-blue{background:var(--blue);color:#fff;border-color:var(--blue)}
-.btn-sm{padding:6px 13px;font-size:12px}
-.btn-xs{padding:4px 10px;font-size:11px}
-.btn-danger{background:var(--red-light);color:var(--red);border-color:#fecaca}
-.btn-full{width:100%}
-.btn:disabled{opacity:.4}
-
-/* ── Forms ── */
-.fg{margin-bottom:11px}
-.flabel{font-size:12px;color:var(--text-muted);font-weight:700;display:block;margin-bottom:4px}
-.finput,.fselect,.ftextarea{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;color:var(--text);background:var(--white);-webkit-appearance:none;font-family:inherit}
-.ftextarea{resize:vertical;min-height:70px}
-.finput:focus,.fselect:focus,.ftextarea:focus{outline:none;border-color:var(--pink)}
-.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.cb-row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-.cb-item{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:600}
-.cb-item input{width:18px;height:18px;accent-color:var(--pink)}
-
-/* ── Modal (bottom sheet) ── */
-.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:flex-end}
-.modal-bg.show{display:flex}
-.modal{background:var(--white);border-radius:22px 22px 0 0;width:100%;max-height:92vh;overflow-y:auto;padding:6px 16px 20px;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
-.modal-bar{width:38px;height:4px;background:var(--border);border-radius:999px;margin:10px auto 14px}
-.modal-title{font-size:16px;font-weight:800;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
-.modal-x{font-size:22px;color:var(--text-muted);background:none;border:none;cursor:pointer;line-height:1;padding:0}
-
-/* ── AI Box ── */
-.ai-box{background:linear-gradient(135deg,#fdf0f5,#f5f0fd);border:1.5px solid #e8b0cc;border-radius:var(--radius);padding:13px 14px;margin-bottom:12px}
-.ai-title{font-size:13px;font-weight:700;color:var(--pink-dark);margin-bottom:9px;display:flex;align-items:center;gap:5px}
-.ai-row{display:flex;gap:8px}
-.ai-row .finput{flex:1;font-size:13px}
-.ai-status{font-size:12px;color:var(--text-muted);margin-top:7px;min-height:16px;display:flex;align-items:center;gap:5px}
-.spin{width:12px;height:12px;border:2px solid var(--border);border-top-color:var(--pink);border-radius:50%;animation:spin .8s linear infinite;flex-shrink:0}
-@keyframes spin{to{transform:rotate(360deg)}}
-.preview-box{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px;margin-top:9px}
-.prev-row{display:flex;gap:8px;padding:4px 0;border-bottom:1px solid var(--border)}
-.prev-row:last-child{border-bottom:none}
-.prev-lbl{color:var(--text-muted);min-width:72px;flex-shrink:0;font-size:11px}
-.prev-val{font-weight:700;word-break:break-all;font-size:12px}
-.conf-btns{display:flex;gap:8px;margin-top:11px}
-.conf-btns .btn{flex:1}
-
-/* ── Event Card ── */
-.ev-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:13px 14px;margin-bottom:9px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
-.ev-row{display:flex;gap:10px;align-items:flex-start}
-.ev-date{background:var(--pink-light);border-radius:var(--radius-sm);padding:7px 9px;text-align:center;min-width:42px;flex-shrink:0}
-.ev-mon{font-size:9px;color:var(--pink);font-weight:700}
-.ev-day{font-size:19px;font-weight:800;color:var(--pink-dark);line-height:1}
-.ev-info{flex:1;min-width:0}
-.ev-name{font-size:14px;font-weight:700;margin-bottom:5px;line-height:1.3}
-.ev-tags{display:flex;flex-wrap:wrap;gap:4px}
-
-/* ── Avatar ── */
-.av{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
-
-/* ── Progress ── */
-.prog{height:5px;background:#f1f5f9;border-radius:999px;overflow:hidden;margin:5px 0}
-.prog-fill{height:100%;border-radius:999px}
-
-/* ── Balance ── */
-.bal-grid{display:grid;gap:8px;margin-top:11px}
-.bal-item{text-align:center;background:#f8fafc;border-radius:var(--radius-sm);padding:10px 6px}
-.bal-name{font-size:11px;color:var(--text-muted);margin-bottom:3px;font-weight:600}
-.bal-val{font-size:15px;font-weight:800}
-.pos{color:var(--green)}.neg{color:var(--red)}.zero{color:var(--text-muted)}
-
-/* ── Filter chips ── */
-.chips{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin-bottom:11px;padding-bottom:2px}
-.chips::-webkit-scrollbar{display:none}
-.chip{padding:6px 14px;border-radius:999px;border:1.5px solid var(--border);cursor:pointer;font-size:12px;font-weight:700;background:var(--white);color:var(--text-muted);white-space:nowrap;flex-shrink:0}
-.chip.on{background:var(--pink);color:#fff;border-color:var(--pink)}
-
-/* ── Empty ── */
-.empty{text-align:center;padding:30px 16px;color:var(--text-muted);font-size:13px}
-.empty-ico{font-size:34px;margin-bottom:8px;opacity:.35}
-
-/* ── Alert box ── */
-.al-box{background:#fff1f2;border:1px solid #fecaca;border-radius:var(--radius);padding:12px 14px;margin-bottom:12px}
-.al-title{font-size:12px;font-weight:700;color:var(--red);margin-bottom:7px;display:flex;align-items:center;gap:4px}
-.al-row{display:flex;align-items:center;gap:8px;padding:5px 0}
-.al-row+.al-row{border-top:1px solid #fecaca}
-.al-text{flex:1;font-size:12px}
-.al-days{font-size:11px;font-weight:800;color:var(--red)}
-
-/* ── Calendar ── */
-.cal-wrap{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
-.cal-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.cal-nav-btn{background:none;border:none;font-size:22px;cursor:pointer;color:var(--text-muted);padding:4px 10px;line-height:1}
-.cal-month{font-size:16px;font-weight:800}
-.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
-.cal-hd{text-align:center;font-size:10px;font-weight:700;color:var(--text-muted);padding:4px 0}
-.cal-hd:first-child{color:var(--red)}.cal-hd:last-child{color:var(--blue)}
-.cal-cell{min-height:34px;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:3px 1px;cursor:pointer;position:relative}
-.cal-cell:active{background:#f1f5f9}
-.cal-num{font-size:12px;font-weight:600;width:22px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:50%}
-.cal-cell.today .cal-num{background:var(--pink);color:#fff}
-.cal-cell.other .cal-num{color:#cbd5e1}
-.cal-dot{width:5px;height:5px;border-radius:50%;background:var(--pink);margin-top:1px}
-.cal-dot.multi{background:var(--amber)}
-
-/* ── Import box ── */
-.imp-box{background:var(--blue-light);border:1.5px solid #93c5fd;border-radius:var(--radius);padding:13px 14px;margin-bottom:12px}
-.imp-title{font-size:13px;font-weight:700;color:var(--blue);margin-bottom:8px}
-
-/* ── Member color swatches ── */
-.swatch-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:5px}
-.swatch{width:27px;height:27px;border-radius:50%;cursor:pointer;border:2.5px solid transparent;transition:transform .1s}
-.swatch.on{border-color:#1e293b;transform:scale(1.1)}
-.member-edit-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
-.member-edit-row .finput{flex:1}
-
-/* ── Settings rows ── */
-.settings-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.nav{position:fixed;bottom:0;left:0;right:0;background:var(--white);border-top:1px solid var(--border);display:flex;z-index:50;padding-bottom:env(safe-area-inset-bottom)}
+.nav button{flex:1;border:none;background:none;min-height:var(--nav-h);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:700;color:var(--muted)}
+.nav button.on{color:var(--pink)}.nav svg{width:22px;height:22px;stroke-width:1.8}
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:10px}
+.sec{font-size:12px;font-weight:800;color:var(--muted);margin:16px 2px 8px;display:flex;justify-content:space-between;align-items:center}
+.sec:first-child{margin-top:2px}
+.grid{display:grid;gap:8px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+.tile{background:var(--white);border:1px solid var(--border);border-radius:var(--rs);padding:11px 12px}
+.tile .v{font-size:19px;font-weight:800;line-height:1.15}.tile .l{font-size:11px;color:var(--muted);margin-top:3px}
+.tag{font-size:11px;padding:2px 8px;border-radius:999px;font-weight:700;white-space:nowrap;display:inline-flex;align-items:center;gap:3px;background:#eef2f6;color:var(--gray)}
+.t-pink{background:var(--pink-light);color:var(--pink-dark)}.t-blue{background:var(--blue-light);color:var(--blue)}.t-green{background:var(--green-light);color:var(--green)}.t-amber{background:var(--amber-light);color:var(--amber)}.t-red{background:var(--red-light);color:var(--red)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border-radius:var(--rs);font-size:13px;font-weight:700;border:1px solid var(--border);background:var(--white)}
+.btn:active{opacity:.7}.btn-pink{background:var(--pink);border-color:var(--pink);color:#fff}.btn-full{width:100%}.btn-sm{padding:6px 12px;font-size:12px}.btn-danger{background:var(--red-light);color:var(--red);border-color:#fecaca}
+.ev{display:flex;gap:11px;align-items:center;background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:11px 12px;margin-bottom:8px}
+.ev.past{opacity:.75}.ev.att{border-left:4px solid var(--pink)}
+.ev-d{width:44px;text-align:center;flex-shrink:0}.ev-d b{display:block;font-size:20px;line-height:1.1}.ev-d span{font-size:10px;color:var(--muted);font-weight:700}
+.ev-m{flex:1;min-width:0}.ev-n{font-size:14px;font-weight:700;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ev-s{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.dots{display:flex;gap:3px}.dot{width:18px;height:18px;border-radius:50%;font-size:10px;font-weight:800;color:#fff;display:flex;align-items:center;justify-content:center}
+.empty{text-align:center;color:var(--muted);font-size:13px;padding:28px 10px;line-height:1.7}
+.banner{background:var(--amber-light);border:1px solid #f3d19c;color:var(--text);border-radius:var(--r);padding:12px 14px;font-size:12px;line-height:1.7;margin-bottom:10px}
+.banner b{color:var(--amber)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px}
+.row:last-child{border-bottom:none}.row .r{font-weight:800;white-space:nowrap}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.cal .h{font-size:10px;font-weight:700;color:var(--muted);padding:4px 0}
+.cal .c{min-height:42px;border-radius:8px;font-size:12px;padding:3px 0;background:var(--white);border:1px solid var(--border)}
+.cal .c.o{opacity:.35}.cal .c.t{border-color:var(--pink);box-shadow:inset 0 0 0 1px var(--pink)}.cal .c.sel{background:var(--pink-light)}
+.cal .c i{display:block;width:7px;height:7px;border-radius:50%;margin:4px auto 0;background:#cbd5e1}.cal .c i.a{background:var(--pink)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;margin-bottom:10px}
+.chip{flex-shrink:0;padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--white);font-size:12px;font-weight:700;color:var(--muted)}
+.chip.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.bar{height:8px;border-radius:999px;background:#eef2f6;overflow:hidden;display:flex}
+.bar span{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:8px;font-size:11px;color:var(--muted);margin-top:6px}.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:3px}
+.sheet-bg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:100;align-items:flex-end}
+.sheet-bg.show{display:flex}
+.sheet{background:var(--white);width:100%;max-height:92vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:6px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheet .grab{width:38px;height:4px;background:var(--border);border-radius:999px;margin:9px auto 12px}
+.sheet{position:relative}.sheet-x{position:absolute;right:12px;top:12px;width:32px;height:32px;border-radius:50%;border:none;background:#eef2f6;color:var(--muted);font-size:14px}
+.sheet h2{padding-right:36px;font-size:16px;font-weight:800;line-height:1.4;margin-bottom:4px}
+.fg{margin-bottom:11px}.fl{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:5px}
+.fi{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:var(--rs);background:var(--white);font-size:16px}
+.toggles{display:flex;flex-wrap:wrap;gap:6px}
+.tg{padding:7px 12px;border-radius:999px;border:1px solid var(--border);background:var(--white);font-size:13px;font-weight:700;color:var(--muted)}
+.tg.on{color:#fff}
+.switch{display:flex;align-items:center;justify-content:space-between;padding:10px 0}
+.fab{position:fixed;right:16px;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 14px);width:54px;height:54px;border-radius:50%;background:var(--pink);color:#fff;border:none;font-size:28px;box-shadow:0 6px 16px rgba(201,75,123,.4);z-index:60;display:none}
+.fab.show{display:block}
+.toast{position:fixed;left:50%;top:calc(var(--hdr-h) + env(safe-area-inset-top) + 10px);transform:translateX(-50%);background:#1e293b;color:#fff;padding:9px 16px;border-radius:999px;font-size:12px;font-weight:700;z-index:200;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.muted{color:var(--muted);font-size:12px}
+a{color:var(--blue)}
 </style>
 </head>
 <body>
+<header class="hdr">
+  <h1>推し活マネージャー<small>高嶺のなでしこ</small></h1>
+  <button class="pill" id="syncPill" onclick="syncNow(true)" style="display:none"></button>
+</header>
 
-<!-- Header -->
-<div class="hdr">
-  <div class="hdr-logo">⭐</div>
-  <div class="hdr-text">
-    <div class="hdr-title">推し活マネージャー</div>
-    <div class="hdr-sub">高嶺のなでしこ</div>
-  </div>
-  <div class="hdr-right">
-    <button class="sync-pill" id="syncPill" onclick="syncNow()" style="display:none"></button>
-    <a class="dash-link" href="https://takaneko-analysis.github.io/" target="_blank">📊 分析</a>
-    <button class="alert-btn" id="alertBtn" onclick="openModal('alertModal')">🔔 <span id="alertCount">0</span></button>
-  </div>
-</div>
+<main class="main">
+  <section class="panel on" id="p-home"></section>
+  <section class="panel" id="p-cal"></section>
+  <section class="panel" id="p-pay"></section>
+  <section class="panel" id="p-stat"></section>
+  <section class="panel" id="p-set"></section>
+</main>
 
-<!-- Scroll area -->
-<div class="scroll-area">
+<button class="fab" id="fab" onclick="openExpense()">＋</button>
 
-  <!-- ▼ Dashboard -->
-  <div class="panel on" id="panel-dash">
-    <div class="ai-box">
-      <div class="ai-title">🐦 ツイートURLから自動登録</div>
-      <div class="ai-row">
-        <input class="finput" id="tweetUrl" type="url" placeholder="https://x.com/... を貼り付け">
-        <button class="btn btn-pink btn-sm" onclick="analyzeTweet()" id="analyzeBtn">解析</button>
-      </div>
-      <div class="ai-status" id="aiStatus"></div>
-      <div id="aiPreview" style="display:none">
-        <div class="preview-box" id="previewContent"></div>
-        <div style="font-size:11px;color:var(--text-muted);margin-top:6px">内容を確認して登録</div>
-        <div class="conf-btns">
-          <button class="btn btn-sm" onclick="cancelPreview()">キャンセル</button>
-          <button class="btn btn-pink btn-sm" onclick="confirmRegister()">✓ 登録する</button>
-        </div>
-      </div>
-    </div>
-    <div id="dashAlerts"></div>
-    <div class="stat-grid" id="dashStats"></div>
-    <div class="sec">直近のイベント <button class="btn btn-pink btn-xs" onclick="openEvModal()">＋ 追加</button></div>
-    <div id="dashEvents"></div>
-  </div>
-
-  <!-- ▼ Calendar / Events -->
-  <div class="panel" id="panel-events">
-    <div class="ai-box">
-      <div class="ai-title">🐦 ツイートURLから追加</div>
-      <div class="ai-row">
-        <input class="finput" id="tweetUrl2" type="url" placeholder="https://x.com/... を貼り付け">
-        <button class="btn btn-pink btn-sm" onclick="analyzeTweet2()" id="analyzeBtn2">解析</button>
-      </div>
-      <div class="ai-status" id="aiStatus2"></div>
-      <div id="aiPreview2" style="display:none">
-        <div class="preview-box" id="previewContent2"></div>
-        <div class="conf-btns">
-          <button class="btn btn-sm" onclick="cancelPreview2()">キャンセル</button>
-          <button class="btn btn-pink btn-sm" onclick="confirmRegister2()">✓ 登録する</button>
-        </div>
-      </div>
-    </div>
-    <div class="cal-wrap">
-      <div class="cal-nav">
-        <button class="cal-nav-btn" onclick="calPrev()">‹</button>
-        <div class="cal-month" id="calLabel">読み込み中</div>
-        <button class="cal-nav-btn" onclick="calNext()">›</button>
-      </div>
-      <div class="cal-grid" id="calGrid"></div>
-    </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <div class="chips" style="margin-bottom:0;flex:1" id="evFilter">
-        <div class="chip on" data-filter="all">すべて</div>
-        <div class="chip" data-filter="ライブ">ライブ</div>
-        <div class="chip" data-filter="特典会">特典会</div>
-        <div class="chip" data-filter="リリイベ">リリイベ</div>
-        <div class="chip" data-filter="その他">その他</div>
-      </div>
-      <button class="btn btn-sm" style="flex-shrink:0;margin-left:8px" onclick="openEvModal()">＋ 手動</button>
-    </div>
-    <div id="evList"></div>
-  </div>
-
-  <!-- ▼ Tickets -->
-  <div class="panel" id="panel-tickets">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-      <div style="font-size:13px;color:var(--text-muted);font-weight:600">チケット・部数の管理</div>
-      <button class="btn btn-pink btn-sm" onclick="openTkModal()">＋ 追加</button>
-    </div>
-    <div id="tkList"></div>
-  </div>
-
-  <!-- ▼ Warikan -->
-  <div class="panel" id="panel-warikan">
-    <div class="imp-box">
-      <div class="imp-title">📥 ワリカCSVを取り込む</div>
-      <div style="font-size:12px;color:var(--blue);margin-bottom:10px;line-height:1.8">
-        ワリカのグループページ →「エクスポート」→「CSVダウンロード」でファイルを保存して選択してください。
-      </div>
-      <div class="fg" style="margin-bottom:8px">
-        <div class="flabel">グループ名（任意・省略可）</div>
-        <input class="finput" id="wkImportGroup" placeholder="例：名古屋ツアー">
-      </div>
-      <input type="file" id="wkCsvInput" accept=".csv" style="display:none" onchange="importWarikanCSV(this)">
-      <button class="btn btn-blue btn-full" onclick="document.getElementById('wkCsvInput').click()">📂 CSVファイルを選択して取り込む</button>
-      <div id="importStatus" style="font-size:12px;margin-top:8px;color:var(--text-muted)"></div>
-    </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-      <div style="font-size:13px;color:var(--text-muted);font-weight:600">ワリカ方式で自動精算</div>
-      <button class="btn btn-pink btn-sm" onclick="openWkModal()">＋ 追加</button>
-    </div>
-    <div id="wkList"></div>
-  </div>
-
-  <!-- ▼ Drive -->
-  <div class="panel" id="panel-drive">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-      <div style="font-size:13px;color:var(--text-muted);font-weight:600">運転記録・走行距離管理</div>
-      <button class="btn btn-pink btn-sm" onclick="openDvModal()">＋ 記録</button>
-    </div>
-    <div class="stat-grid" id="dvStats"></div>
-    <div class="sec">ドライバー別</div>
-    <div id="dvList"></div>
-    <div class="sec">記録一覧</div>
-    <div id="dvHistory"></div>
-  </div>
-
-  <!-- ▼ Settings -->
-  <div class="panel" id="panel-settings">
-    <div class="sec">👥 メンバー管理</div>
-    <div class="settings-card">
-      <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;line-height:1.6">名前・色を自由に変更できます（最大6人）。変更後は必ず「保存」してください。</div>
-      <div id="memberEditList"></div>
-      <button class="btn btn-sm" onclick="addMemberRow()" style="margin-top:4px">＋ メンバーを追加</button>
-      <button class="btn btn-pink btn-full" style="margin-top:12px" onclick="saveMembers()">✓ メンバーを保存（オンライン同期）</button>
-      <div id="memberSaveStatus" style="font-size:12px;margin-top:6px;color:var(--green);display:none">✅ 保存しました</div>
-    </div>
-
-    <div class="sec">🔗 Googleスプレッドシート連携</div>
-    <div class="settings-card">
-      <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;line-height:1.7">GASのウェブアプリURLを登録するとデータが3人で共有されます。</div>
-      <div class="fg"><div class="flabel">ウェブアプリURL</div><input class="finput" id="gasUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" style="font-size:12px"></div>
-      <button class="btn btn-pink btn-full" onclick="saveGasUrl()">✓ 連携を開始する</button>
-      <div id="gasStatus" style="font-size:12px;color:var(--green);margin-top:8px;display:none">✅ 連携済み・データ同期中</div>
-    </div>
-
-    <div class="sec">🔑 Claude APIキー</div>
-    <div class="settings-card">
-      <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;line-height:1.6">ツイート自動解析に使います。<a href="https://console.anthropic.com" target="_blank" style="color:var(--blue)">console.anthropic.com</a> で取得。キーはスプレッドシート側（GAS）にだけ保存され、スマホやリンクには残りません。登録は1人がすれば全員使えます。</div>
-      <div id="apiKeyState" style="font-size:12px;margin-bottom:8px;color:var(--text-muted)"></div>
-      <div class="fg"><div class="flabel">APIキー（入れ替えるときだけ入力）</div><input class="finput" id="cfg_api" type="password" placeholder="sk-ant-..." autocomplete="off"></div>
-      <button class="btn btn-pink btn-full" onclick="saveApiKey()">保存</button>
-    </div>
-
-    <div class="sec">📲 メンバーに設定を共有</div>
-    <div class="settings-card">
-      <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;line-height:1.7">
-        「招待リンクを生成」を押して、LINEで送ってください。<br>
-        受け取った人はリンクを開くだけで同じデータを使えます（APIキーはリンクに含まれません）。
-      </div>
-      <button class="btn btn-pink btn-full" onclick="generateInvite()">🔗 招待リンクを生成</button>
-      <div id="inviteArea" style="display:none;margin-top:12px">
-        <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:6px">招待リンク（LINEで送ってください）</div>
-        <div style="display:flex;gap:8px;margin-bottom:10px">
-          <input class="finput" id="inviteLink" readonly style="font-size:11px;flex:1;background:#f8fafc">
-          <button class="btn btn-sm btn-pink" onclick="copyInviteLink()">コピー</button>
-        </div>
-        <div id="inviteCopied" style="display:none;color:var(--green);font-size:12px;margin-bottom:10px">✓ コピーしました！LINEに貼り付けて送ってください</div>
-        <div style="font-size:11px;color:var(--text-muted);margin-top:8px;text-align:center;line-height:1.6">
-          ⚠️ このリンクを知っている人はデータを見たり変更したりできます。<br>メンバーにだけ送ってください。
-        </div>
-      </div>
-    </div>
-
-    <div class="sec">📱 アプリとしてインストール</div>
-    <div class="settings-card" style="font-size:13px;line-height:1.9;color:var(--text-muted)">
-      <button class="btn btn-pink btn-full" id="installBtn" style="display:none;margin-bottom:10px" onclick="installApp()">📲 アプリをインストール</button>
-      <b style="color:var(--text)">Android（Chromeで開く）</b><br>右上の3点メニュー →「アプリをインストール」<br><br>
-      <b style="color:var(--text)">iPhone（Safariで開く）</b><br>共有ボタン →「ホーム画面に追加」→「追加」
-    </div>
-    <div style="text-align:center;padding:10px 0 20px;font-size:11px;color:var(--text-muted)">推し活マネージャー v5.1</div>
-  </div>
-
-</div>
-
-<!-- Bottom Nav -->
-<nav class="nav">
-  <button class="nav-item on" onclick="switchTab('dash',this)">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-    ダッシュ
-  </button>
-  <button class="nav-item" onclick="switchTab('events',this)">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-    カレンダー
-  </button>
-  <button class="nav-item" onclick="switchTab('tickets',this)">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v2z"/></svg>
-    チケット
-  </button>
-  <button class="nav-item" onclick="switchTab('warikan',this)">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M8 14h8M12 9v6"/></svg>
-    ワリカン
-  </button>
-  <button class="nav-item" onclick="switchTab('drive',this)">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 17H3a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
-    ドライブ
-  </button>
-  <button class="nav-item" onclick="switchTab('settings',this)">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
-    設定
-  </button>
+<nav class="nav" id="nav">
+  <button class="on" data-p="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>ホーム</button>
+  <button data-p="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 9.5h18M8 3v3M16 3v3"/></svg>予定</button>
+  <button data-p="pay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>精算</button>
+  <button data-p="stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>集計</button>
+  <button data-p="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>設定</button>
 </nav>
 
-<!-- ── Modals ── -->
-<div class="modal-bg" id="alertModal"><div class="modal">
-  <div class="modal-bar"></div>
-  <div class="modal-title">🔔 締切アラート<button class="modal-x" onclick="closeModal('alertModal')">×</button></div>
-  <div id="alertList"></div>
-</div></div>
-
-<div class="modal-bg" id="evModal"><div class="modal">
-  <div class="modal-bar"></div>
-  <div class="modal-title">イベント追加<button class="modal-x" onclick="closeModal('evModal')">×</button></div>
-  <div class="fg"><div class="flabel">イベント名 *</div><input class="finput" id="ev_name" placeholder="例：名古屋ワンマンライブ"></div>
-  <div class="r2">
-    <div class="fg"><div class="flabel">日付</div><input type="date" class="finput" id="ev_date"></div>
-    <div class="fg"><div class="flabel">種別</div><select class="fselect" id="ev_type"><option>ライブ</option><option>特典会</option><option>リリイベ</option><option>その他</option></select></div>
-  </div>
-  <div class="fg"><div class="flabel">会場</div><input class="finput" id="ev_venue" placeholder="例：名古屋 ボトムライン"></div>
-  <div class="fg"><div class="flabel">おすすめ駐車場</div><input class="finput" id="ev_parking"></div>
-  <div class="r2">
-    <div class="fg"><div class="flabel">購入サイト</div><input class="finput" id="ev_site" placeholder="eplus"></div>
-    <div class="fg"><div class="flabel">チケットURL</div><input class="finput" id="ev_url" placeholder="https://..."></div>
-  </div>
-  <div class="fg"><div class="flabel">応募/購入 締切</div><input type="datetime-local" class="finput" id="ev_deadline"></div>
-  <div class="fg"><div class="flabel">支払締切</div><input type="datetime-local" class="finput" id="ev_pay_deadline"></div>
-  <div class="fg"><div class="flabel">参加メンバー</div><div class="cb-row" id="ev_members_row"></div></div>
-  <div class="fg"><div class="flabel">運転担当</div><select class="fselect" id="ev_driver"></select></div>
-  <div class="fg"><div class="flabel">メモ・ツイートURL</div><textarea class="ftextarea" id="ev_note"></textarea></div>
-  <div style="display:flex;gap:8px">
-    <button class="btn" style="flex:1" onclick="closeModal('evModal')">キャンセル</button>
-    <button class="btn btn-pink" style="flex:2" onclick="saveEvent()">✓ 保存</button>
-  </div>
-</div></div>
-
-<div class="modal-bg" id="tkModal"><div class="modal">
-  <div class="modal-bar"></div>
-  <div class="modal-title">チケット追加<button class="modal-x" onclick="closeModal('tkModal')">×</button></div>
-  <div class="fg"><div class="flabel">イベント</div><select class="fselect" id="tk_event"></select></div>
-  <div class="fg"><div class="flabel">種別</div><select class="fselect" id="tk_type"><option>ライブチケット</option><option>特典会部数</option><option>CD/グッズ</option><option>その他</option></select></div>
-  <div class="fg"><div class="flabel">購入サイト</div><input class="finput" id="tk_site"></div>
-  <div class="fg"><div class="flabel">各自の枚数/部数</div><div id="tk_members_inputs"></div></div>
-  <div class="r2">
-    <div class="fg"><div class="flabel">単価（円）</div><input type="number" class="finput" id="tk_price" placeholder="5500"></div>
-    <div class="fg"><div class="flabel">方式</div><select class="fselect" id="tk_method"><option>抽選</option><option>先着</option><option>一般</option></select></div>
-  </div>
-  <div class="fg"><div class="flabel">メモ</div><input class="finput" id="tk_note"></div>
-  <div style="display:flex;gap:8px">
-    <button class="btn" style="flex:1" onclick="closeModal('tkModal')">キャンセル</button>
-    <button class="btn btn-pink" style="flex:2" onclick="saveTicket()">✓ 保存</button>
-  </div>
-</div></div>
-
-<div class="modal-bg" id="wkModal"><div class="modal">
-  <div class="modal-bar"></div>
-  <div class="modal-title">支出を追加<button class="modal-x" onclick="closeModal('wkModal')">×</button></div>
-  <div class="fg"><div class="flabel">内容 *</div><input class="finput" id="wk_name" placeholder="例：名古屋ライブ チケット代"></div>
-  <div class="fg"><div class="flabel">支払った人</div><select class="fselect" id="wk_payer"></select></div>
-  <div class="fg"><div class="flabel">金額（円） *</div><input type="number" class="finput" id="wk_amount" placeholder="22000"></div>
-  <div class="fg"><div class="flabel">割り勘対象</div><div class="cb-row" id="wk_targets_row"></div></div>
-  <div class="fg"><div class="flabel">日付</div><input type="date" class="finput" id="wk_date"></div>
-  <div class="fg"><div class="flabel">メモ</div><input class="finput" id="wk_note"></div>
-  <div style="display:flex;gap:8px">
-    <button class="btn" style="flex:1" onclick="closeModal('wkModal')">キャンセル</button>
-    <button class="btn btn-pink" style="flex:2" onclick="saveWarikan()">✓ 保存</button>
-  </div>
-</div></div>
-
-<div class="modal-bg" id="dvModal"><div class="modal">
-  <div class="modal-bar"></div>
-  <div class="modal-title">運転記録<button class="modal-x" onclick="closeModal('dvModal')">×</button></div>
-  <div class="fg"><div class="flabel">イベント</div><select class="fselect" id="dv_event"></select></div>
-  <div class="fg"><div class="flabel">ドライバー</div><select class="fselect" id="dv_driver"></select></div>
-  <div class="r2">
-    <div class="fg"><div class="flabel">走行距離（km） *</div><input type="number" class="finput" id="dv_km" placeholder="120"></div>
-    <div class="fg"><div class="flabel">日付</div><input type="date" class="finput" id="dv_date"></div>
-  </div>
-  <div class="r2">
-    <div class="fg"><div class="flabel">ガソリン代（円）</div><input type="number" class="finput" id="dv_gas"></div>
-    <div class="fg"><div class="flabel">高速代（円）</div><input type="number" class="finput" id="dv_toll"></div>
-  </div>
-  <div class="fg"><div class="flabel">メモ</div><input class="finput" id="dv_note"></div>
-  <div style="display:flex;gap:8px">
-    <button class="btn" style="flex:1" onclick="closeModal('dvModal')">キャンセル</button>
-    <button class="btn btn-pink" style="flex:2" onclick="saveDrive()">✓ 保存</button>
-  </div>
-</div></div>
-
-<div class="modal-bg" id="calDetailModal"><div class="modal">
-  <div class="modal-bar"></div>
-  <div class="modal-title" id="calDetailTitle">イベント詳細<button class="modal-x" onclick="closeModal('calDetailModal')">×</button></div>
-  <div id="calDetailContent"></div>
-</div></div>
+<div class="sheet-bg" id="sheetBg"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
 
 <script>
-// ── 定数 ──
-const LKEY='oshi_cfg_v4';
-const DKEY='oshi_db_v4';
-const MCOLORS=['#c94b7b','#2563a8','#2a7a4b','#92520a','#7c3aed','#0891b2','#d97706','#dc2626','#0ea5e9','#ca8a04'];
-const MBGS   =['#fbeaf0','#e8f0fb','#e8f5ee','#fdf0dc','#ede9fe','#e0f2fe','#fff7ed','#fef2f2','#e0f7ff','#fefce8'];
-const DEFAULT_MEMBERS=[
-  {id:'m0',name:'角田',color:'#c94b7b',bg:'#fbeaf0'},
-  {id:'m1',name:'福田',color:'#2563a8',bg:'#e8f0fb'},
-  {id:'m2',name:'太田',color:'#2a7a4b',bg:'#e8f5ee'}
+'use strict';
+// ════════ 定数・状態 ════════
+const LKEY='oshi_cfg_v4', DKEY='oshi_db_v4', SKEY='oshi_snap_v5';
+const COLLS=['events','warikan','tickets','drives'];
+const PALETTE=['#c94b7b','#2563a8','#2a7a4b','#d97706','#7c3aed','#0891b2'];
+const CATS=[
+  {k:'交通',c:'#2563a8',re:/高速|ガソリン|ガリソン|軽油|駐車|パーキング|タクシー|飛行機|新幹線|電車|バス|ETC|交通|レンタカー/},
+  {k:'宿泊',c:'#7c3aed',re:/ホテル|宿|エアビ|エアビー|airbnb|旅館/i},
+  {k:'チケット',c:'#c94b7b',re:/チケ|チケット|特典券|入場|優先エリア|月額|お触り|個握|握手|撮影券|CD/},
+  {k:'飲食',c:'#d97706',re:/飯|ご飯|ラーメン|サイゼ|居酒屋|コメダ|カレー|餃子|酒|ビール|ニッカ|ドリンク|飲み|飲物|飲み物|定食|そば|焼|食|カフェ|コンビニ|セブン|イオン|ガスト|アイス|ドーナツ|中華|牛タン|小籠包|フォー|ソーセージ|くしかつ|味仙|やまちゃん|山ちゃん|矢場とん|トリキ|ほうとう|ステーキ|一幻|だるま|水|お茶|コストコ|北京|エリンギ|もち|サンラータン|ダージーパイ|ヒグマ|モツ|たこ焼|トースト/},
 ];
-const WALICA_MAP={'はや10':'太田','はや':'太田','しんくん':'角田','しん':'角田','じゅんじゅん':'福田','じゅん':'福田'};
+const OTHER={k:'その他',c:'#94a3b8'};
+const DEFAULT_MEMBERS=[{id:'m0',name:'角田',color:'#ca8a04'},{id:'m1',name:'福田',color:'#d97706'},{id:'m2',name:'太田',color:'#2563a8'}];
 
-// ── State ──
-let cfg={gasUrl:'',hasApiKey:false,members:JSON.parse(JSON.stringify(DEFAULT_MEMBERS))};
-let db={events:[],tickets:[],warikan:[],drives:[]};
-let pendingEvent=null;
-let calY=new Date().getFullYear(), calM=new Date().getMonth();
+let cfg={gasUrl:'',members:DEFAULT_MEMBERS.slice(),base:'柏崎駅'};
+let db={events:[],warikan:[],tickets:[],drives:[]};
+let snap=null, syncing=false, syncAgain=false, syncTimer=null, lastErr='';
+let ui={tab:'home',calY:0,calM:0,calSel:null,calFilter:'all',statYear:'all'};
 
-// ── Config (localStorage) ──
-function loadCfg(){
-  try{const s=localStorage.getItem(LKEY);if(s){const c=JSON.parse(s);cfg={...cfg,...c};}}catch(e){}
-  legacyApiKey=cfg.apiKey||'';delete cfg.apiKey;   // 以前は端末にキーを保存していた
-}
-function saveCfgLocal(){try{localStorage.setItem(LKEY,JSON.stringify(cfg));}catch(e){}}
-let legacyApiKey='';
+// ════════ 小道具 ════════
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const yen=n=>'¥'+Math.round(n||0).toLocaleString();
+const km=n=>Math.round(n||0).toLocaleString()+'km';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const pad=n=>String(n).padStart(2,'0');
+const todayStr=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;};
+const WD='日月火水木金土';
+const dParts=s=>{const d=new Date(s+'T00:00:00');return{y:d.getFullYear(),m:d.getMonth()+1,d:d.getDate(),w:WD[d.getDay()]};};
+const fmtDate=s=>{if(!s)return'';const p=dParts(s);return `${p.y}/${p.m}/${p.d}(${p.w})`;};
+const member=id=>cfg.members.find(m=>m.id===id)||{id,name:id,color:'#94a3b8'};
+const mColor=id=>member(id).color;
+const catOf=w=>{if(w.cat)return CATS.find(c=>c.k===w.cat)||OTHER;const n=String(w.name||'').replace(/^.*?｜/,'');return CATS.find(c=>c.re.test(n))||OTHER;};
+const rawName=w=>String(w.name||'').replace(/^.*?｜/,'');
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2200);}
+const evById=id=>db.events.find(e=>e.id===id);
+const attendees=e=>e&&e.attend?cfg.members.filter(m=>e.attend[m.id]).map(m=>m.id):[];
+const isAtt=e=>attendees(e).length>0;
+const expOf=e=>db.warikan.filter(w=>w.eventId===e.id);
+const memberDots=ids=>`<span class="dots">${ids.map(id=>`<span class="dot" style="background:${mColor(id)}">${esc(member(id).name.slice(0,1))}</span>`).join('')}</span>`;
 
-// ── GAS API ──
-// 新しいAPIはPOST（本文JSON）。text/plain で送るとブラウザの事前確認(CORS)が要らない
+// ════════ 通信・同期 ════════
 async function gasPost(action,payload={}){
-  if(!cfg.gasUrl)throw new Error('GAS URL未設定');
+  if(!cfg.gasUrl)throw new Error('共有データ未接続');
   const r=await fetch(cfg.gasUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,...payload}),cache:'no-store',redirect:'follow'});
   if(!r.ok)throw new Error('通信エラー '+r.status);
   const j=await r.json();
   if(!j.ok)throw new Error(j.error||'サーバーエラー');
   return j;
 }
-
-// ── 同期 ──
-// 最後にサーバーと一致していた状態(snap)と今の状態(db)の差分＝「変更した項目だけ」を送る。
-// サーバーは排他ロックを取って反映するので、3人が同時に使っても上書きし合わない。
-// 送れなかった変更はこの端末に残り、次に電波が戻ったときに自動で送る。
-const SKEY='oshi_snap_v5';
-const COLLS=['events','tickets','warikan','drives'];
-const emptyDb=()=>({events:[],tickets:[],warikan:[],drives:[]});
-const clone=o=>JSON.parse(JSON.stringify(o));
-let snap=null;            // サーバーと最後に一致した状態（null=まだ一度も同期していない）
-let syncing=false, syncAgain=false, syncTimer=null, lastSyncErr='';
-
+const emptyDb=()=>({events:[],warikan:[],tickets:[],drives:[]});
 function diffOps(from,to){
   const ops=[];
   COLLS.forEach(c=>{
@@ -559,709 +181,343 @@ function applyOps(base,ops){
   const out=clone(base);
   ops.forEach(o=>{
     const list=out[o.coll]||(out[o.coll]=[]);
-    if(o.op==='delete'){out[o.coll]=list.filter(x=>x.id!==o.id);}
+    if(o.op==='delete')out[o.coll]=list.filter(x=>x.id!==o.id);
     else{const i=list.findIndex(x=>x.id===o.item.id);if(i>=0)list[i]=o.item;else list.push(o.item);}
   });
   return out;
 }
-function pendingOps(){return snap?diffOps(snap,db):[];}
-
-function persistLocal(){
-  try{localStorage.setItem(DKEY,JSON.stringify(db));if(snap)localStorage.setItem(SKEY,JSON.stringify(snap));}catch(e){}
-}
+const pendingOps=()=>snap?diffOps(snap,db):[];
+function persist(){try{localStorage.setItem(DKEY,JSON.stringify(db));if(snap)localStorage.setItem(SKEY,JSON.stringify(snap));}catch(e){}}
+function saveCfgLocal(){try{localStorage.setItem(LKEY,JSON.stringify({gasUrl:cfg.gasUrl,members:cfg.members,base:cfg.base}));}catch(e){}}
 function loadLocal(){
+  try{const c=JSON.parse(localStorage.getItem(LKEY)||'{}');cfg.gasUrl=c.gasUrl||'';if(c.members&&c.members.length)cfg.members=c.members;if(c.base)cfg.base=c.base;}catch(e){}
   try{const s=localStorage.getItem(DKEY);if(s)db={...emptyDb(),...JSON.parse(s)};}catch(e){}
   try{const s=localStorage.getItem(SKEY);if(s)snap={...emptyDb(),...JSON.parse(s)};}catch(e){}
 }
-
-function setSync(state,text){
-  const el=document.getElementById('syncPill');
-  if(!el)return;
+function showSync(){
+  const el=$('syncPill');
   if(!cfg.gasUrl){el.style.display='none';return;}
-  el.style.display='';el.className='sync-pill '+state;el.textContent=text;
-}
-function showSyncState(){
-  if(syncing){setSync('busy','同期中…');return;}
+  el.style.display='';
   const n=pendingOps().length;
-  if(lastSyncErr)setSync('ng',n?`未同期 ${n}件 ↻`:'接続エラー ↻');
-  else if(n)setSync('busy',`未同期 ${n}件`);
-  else setSync('ok','✓ 同期済み');
+  if(syncing){el.className='pill busy';el.textContent='同期中…';}
+  else if(lastErr){el.className='pill ng';el.textContent=n?`未同期 ${n}件 ↻`:'接続エラー ↻';}
+  else if(n){el.className='pill busy';el.textContent=`未同期 ${n}件`;}
+  else{el.className='pill ok';el.textContent='✓ 同期済み';}
 }
-
-// サーバーから最新を取り、まだ送っていない手元の変更を上に重ねる
 async function pull(){
   const r=await gasPost('loadDb');
   const server={...emptyDb(),...r.db};
-  // 初回（旧版から更新した直後）は、手元にだけあってサーバーに届いていなかった項目を拾って送る
+  // 初回（旧版から更新した直後）は、手元にだけあった項目を拾って送る
   const local=snap?pendingOps():diffOps(server,db).filter(o=>o.op==='upsert'&&!(server[o.coll]||[]).some(x=>x.id===o.item.id));
-  snap=server;
-  db=applyOps(server,local);
-  persistLocal();
-  return local.length;
+  snap=server;db=applyOps(server,local);persist();
 }
-
-async function syncNow(){
-  if(!cfg.gasUrl){showSyncState();return;}
+async function syncNow(manual){
+  if(!cfg.gasUrl){showSync();return;}
   if(syncing){syncAgain=true;return;}
-  syncing=true;lastSyncErr='';showSyncState();
+  syncing=true;lastErr='';showSync();
   try{
-    if(!snap){await pull();}                       // 初回: まずサーバーの状態を取る
-    const sent=clone(db);
-    const ops=diffOps(snap,sent);
+    if(!snap||manual)await pull();
+    const sent=clone(db),ops=diffOps(snap,sent);
     if(ops.length){
       const r=await gasPost('sync',{ops});
       const server={...emptyDb(),...r.db};
-      const during=diffOps(sent,db);                // 送信中に手元でされた変更は残す
+      const during=diffOps(sent,db);
       snap=server;db=applyOps(server,during);
       if(during.length)syncAgain=true;
-    }else{
-      await pull();                                 // 送るものがなければ最新を取るだけ
-    }
-    persistLocal();render();
-  }catch(e){lastSyncErr=e.message||String(e);}
-  syncing=false;showSyncState();
-  if(syncAgain&&!lastSyncErr){syncAgain=false;syncNow();}
+    }else if(!manual&&snap){await pull();}
+    persist();render();
+  }catch(e){lastErr=e.message||String(e);}
+  syncing=false;showSync();
+  if(syncAgain&&!lastErr){syncAgain=false;syncNow();}
 }
-
-// データ読み込み（まず手元を表示 → サーバーと同期）
-async function loadData(){
-  loadLocal();render();showSyncState();
-  if(cfg.gasUrl){
+function save(){persist();showSync();render();clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncNow(),400);}
+async function fillDistances(){
+  // 参加したイベントの往復距離をサーバー側で計算（会場ごとに覚えるので2回目以降は速い）
+  for(let i=0;i<6;i++){
     try{
-      const cr=await gasPost('loadCfg');
-      if(cr.cfg){
-        if(cr.cfg.members&&cr.cfg.members.length)cfg.members=cr.cfg.members;
-        cfg.hasApiKey=!!cr.cfg.hasApiKey;
-        saveCfgLocal();loadSettingsUI();buildAllForms();
-      }
-    }catch(e){lastSyncErr=e.message||String(e);}
-    await syncNow();
+      const r=await gasPost('distances',{limit:12});
+      if(r.db){const server={...emptyDb(),...r.db};const local=pendingOps();snap=server;db=applyOps(server,local);persist();render();}
+      if(!r.remaining)return;
+    }catch(e){return;}
   }
 }
-
-// データ保存（手元にすぐ保存 → 少し待ってまとめて送る）
-function saveData(){
-  persistLocal();showSyncState();
-  clearTimeout(syncTimer);syncTimer=setTimeout(syncNow,400);
+async function boot(){
+  loadLocal();applyInvite();render();showSync();
+  if(!cfg.gasUrl)return;
+  try{const c=await gasPost('loadCfg');if(c.cfg.members&&c.cfg.members.length)cfg.members=c.cfg.members;cfg.base=c.cfg.base||cfg.base;saveCfgLocal();}catch(e){lastErr=e.message;}
+  await syncNow();
+  fillDistances();
 }
-
-// cfg（メンバー設定）を保存
-async function saveCfgAll(){
-  saveCfgLocal();
-  if(cfg.gasUrl){
-    const r=await gasPost('saveCfg',{members:cfg.members});
-    if(r.cfg)cfg.hasApiKey=!!r.cfg.hasApiKey;
-    saveCfgLocal();
-  }
+function applyInvite(){
+  const p=new URLSearchParams(location.search),g=p.get('g');
+  if(!g)return;
+  try{const url=atob(g);if(url!==cfg.gasUrl){snap=null;try{localStorage.removeItem(SKEY);}catch(e){}}cfg.gasUrl=url;saveCfgLocal();setTimeout(()=>toast('✅ 共有データに接続しました'),400);}catch(e){}
+  history.replaceState({},'',location.pathname);
 }
-
 window.addEventListener('online',()=>syncNow());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow();});
 
-// ── Helpers ──
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2);
-const fmtY=n=>'¥'+Math.round(n).toLocaleString();
-const fmtD=s=>{if(!s)return'';const d=new Date(s);return isNaN(d)?s:`${d.getMonth()+1}/${d.getDate()}`;};
-const fmtMon=s=>{if(!s)return'--';const d=new Date(s);return isNaN(d)?'':d.getMonth()+1+'月';};
-const fmtDay=s=>{if(!s)return'--';const d=new Date(s);return isNaN(d)?'':d.getDate();};
-const daysUntil=s=>{if(!s)return null;return Math.ceil((new Date(s)-new Date())/86400000);};
-const urgency=s=>{const d=daysUntil(s);if(d===null)return null;if(d<0)return'x';if(d===0)return'today';if(d<=3)return'soon';return'ok';};
-const mName=id=>cfg.members.find(m=>m.id===id)?.name||id;
-const mColor=id=>cfg.members.find(m=>m.id===id)?.color||'#888';
-const mBg=id=>cfg.members.find(m=>m.id===id)?.bg||'#eee';
-
-function getDeadlines(){
-  const list=[];
-  db.events.forEach(ev=>{
-    ['deadline','pay_deadline'].forEach(k=>{
-      if(ev[k]){const d=daysUntil(ev[k]);if(d!==null&&d>=0&&d<=3)list.push({name:ev.name,type:k==='deadline'?'応募締切':'支払締切',days:d});}
-    });
-  });
-  return list;
-}
-
-// ── Calendar ──
-function renderCalendar(){
-  const d=new Date();
-  document.getElementById('calLabel').textContent=`${calY}年 ${calM+1}月`;
-  const HEADS=['日','月','火','水','木','金','土'];
-  let html=HEADS.map(h=>`<div class="cal-hd">${h}</div>`).join('');
-  const first=new Date(calY,calM,1).getDay();
-  const last=new Date(calY,calM+1,0).getDate();
-  const evMap={};
-  db.events.forEach(ev=>{if(ev.date){if(!evMap[ev.date])evMap[ev.date]=[];evMap[ev.date].push(ev);}});
-  for(let i=0;i<first;i++)html+=`<div class="cal-cell other"><div class="cal-num"></div></div>`;
-  for(let day=1;day<=last;day++){
-    const ds=`${calY}-${String(calM+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
-    const isToday=d.getFullYear()===calY&&d.getMonth()===calM&&d.getDate()===day;
-    const evs=evMap[ds];
-    html+=`<div class="cal-cell${isToday?' today':''}" onclick="calClick('${ds}')">
-      <div class="cal-num">${day}</div>
-      ${evs?`<div class="cal-dot${evs.length>1?' multi':''}"></div>`:''}
-    </div>`;
-  }
-  document.getElementById('calGrid').innerHTML=html;
-}
-function calPrev(){calM--;if(calM<0){calM=11;calY--;}renderCalendar();}
-function calNext(){calM++;if(calM>11){calM=0;calY++;}renderCalendar();}
-function calClick(ds){
-  const evs=db.events.filter(e=>e.date===ds);if(!evs.length)return;
-  document.getElementById('calDetailTitle').textContent=`📅 ${fmtD(ds)} のイベント`;
-  document.getElementById('calDetailContent').innerHTML=evs.map(e=>`
-    <div class="ev-card">
-      <div class="ev-name">${e.name}</div>
-      <div class="ev-tags" style="margin-top:6px">
-        ${typeTag(e.type)}
-        ${e.venue?`<span class="tag t-gray">📍${e.venue}</span>`:''}
-        ${e.driver?`<span class="tag t-amber">🚗${mName(e.driver)}運転</span>`:''}
-        ${e.parking?`<span class="tag t-gray">🅿${e.parking}</span>`:''}
-      </div>
-      ${e.deadline?`<div style="font-size:11px;color:var(--red);margin-top:6px">⏰ 応募締切 ${fmtD(e.deadline)}</div>`:''}
-    </div>`).join('');
-  openModal('calDetailModal');
-}
-
-// ── Member edit UI ──
-function renderMemberEditList(){
-  document.getElementById('memberEditList').innerHTML=cfg.members.map((m,i)=>`
-    <div class="member-edit-row">
-      <div class="av" style="width:30px;height:30px;font-size:13px;background:${m.bg};color:${m.color};flex-shrink:0">${m.name.slice(0,1)}</div>
-      <input class="finput" value="${m.name}" oninput="cfg.members[${i}].name=this.value;renderMemberEditList()" placeholder="名前">
-      <button class="btn btn-danger btn-xs" onclick="removeMember(${i})" ${cfg.members.length<=1?'disabled':''}>✕</button>
-    </div>
-    <div class="swatch-row" style="margin-bottom:12px;padding-left:38px">
-      ${MCOLORS.map((c,ci)=>`<div class="swatch${m.color===c?' on':''}" style="background:${c}" onclick="setMemberColor(${i},${ci})"></div>`).join('')}
-    </div>`).join('');
-}
-function setMemberColor(mi,ci){cfg.members[mi].color=MCOLORS[ci];cfg.members[mi].bg=MBGS[ci];renderMemberEditList();}
-function removeMember(i){if(cfg.members.length<=1)return;cfg.members.splice(i,1);renderMemberEditList();}
-function addMemberRow(){
-  if(cfg.members.length>=6){alert('最大6人です');return;}
-  const ci=cfg.members.length%MCOLORS.length;
-  cfg.members.push({id:uid(),name:'新メンバー',color:MCOLORS[ci],bg:MBGS[ci]});
-  renderMemberEditList();
-}
-async function saveMembers(){
-  const btn=document.querySelector('[onclick="saveMembers()"]');
-  btn.disabled=true;btn.textContent='保存中...';
-  await saveCfgAll();
-  buildAllForms();render();
-  btn.disabled=false;btn.textContent='✓ メンバーを保存（オンライン同期）';
-  const st=document.getElementById('memberSaveStatus');
-  st.style.display='block';setTimeout(()=>st.style.display='none',3000);
-}
-
-// ── Build dynamic forms ──
-function buildAllForms(){
-  // ev_members_row
-  const emr=document.getElementById('ev_members_row');
-  if(emr)emr.innerHTML=cfg.members.map(m=>`<label class="cb-item"><input type="checkbox" id="ev_m_${m.id}"> ${m.name}</label>`).join('');
-  // ev_driver
-  const evd=document.getElementById('ev_driver');
-  if(evd)evd.innerHTML=`<option value="">未定</option>`+cfg.members.map(m=>`<option value="${m.id}">${m.name}</option>`).join('');
-  // wk_payer
-  const wkp=document.getElementById('wk_payer');
-  if(wkp)wkp.innerHTML=cfg.members.map(m=>`<option value="${m.id}">${m.name}</option>`).join('');
-  // wk_targets
-  const wkt=document.getElementById('wk_targets_row');
-  if(wkt)wkt.innerHTML=cfg.members.map(m=>`<label class="cb-item"><input type="checkbox" id="wk_t_${m.id}" checked> ${m.name}</label>`).join('');
-  // dv_driver
-  const dvd=document.getElementById('dv_driver');
-  if(dvd)dvd.innerHTML=cfg.members.map(m=>`<option value="${m.id}">${m.name}</option>`).join('');
-}
-function buildEventSelects(){
-  const opts='<option value="">選択</option>'+db.events.map(e=>`<option value="${e.id}">${e.name}（${fmtD(e.date)}）</option>`).join('');
-  ['tk_event','dv_event'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=opts;});
-}
-function buildTkInputs(){
-  const el=document.getElementById('tk_members_inputs');if(!el)return;
-  const cols=Math.min(cfg.members.length,3);
-  el.innerHTML=`<div style="display:grid;grid-template-columns:repeat(${cols},1fr);gap:8px">`+
-    cfg.members.map(m=>`<div><div class="flabel">${m.name}</div><input type="number" class="finput" id="tk_m_${m.id}" placeholder="0" min="0"></div>`).join('')+`</div>`;
-}
-
-// modal openers
-function openEvModal(){buildAllForms();openModal('evModal');}
-function openTkModal(){buildAllForms();buildEventSelects();buildTkInputs();openModal('tkModal');}
-function openWkModal(){buildAllForms();openModal('wkModal');}
-function openDvModal(){buildAllForms();buildEventSelects();openModal('dvModal');}
-
-// ── Claude API tweet analysis ──
-async function doAnalyze(urlId,statusId,previewId,previewContentId,btnId){
-  const url=document.getElementById(urlId).value.trim();
-  if(!url){setStatus(statusId,'<span style="color:var(--red)">URLを入力してください</span>');return;}
-  if(!cfg.gasUrl){setStatus(statusId,'<span style="color:var(--red)">⚠️ GAS URLが未設定です</span>');return;}
-  document.getElementById(btnId).disabled=true;
-  document.getElementById(previewId).style.display='none';
-  setStatus(statusId,'<div class="spin"></div>解析中（10〜20秒かかります）...');
-  try{
-    // GAS経由でAnthropicを呼ぶ（CORS回避）
-    const fd=await gasPost('analyze',{url,year:new Date().getFullYear()});
-    const result=fd.result;
-    const raw=(result.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
-    let parsed=null;
-    try{const m=raw.match(/\{[\s\S]*\}/);if(m)parsed=JSON.parse(m[0]);}catch(e){}
-    if(!parsed){setStatus(statusId,'<span style="color:var(--red)">解析できませんでした。手動入力してください。</span>');document.getElementById(btnId).disabled=false;return;}
-    pendingEvent=parsed;
-    const rows=[{l:'イベント名',v:parsed.name||'不明'},{l:'日付',v:parsed.date||'-'},{l:'種別',v:parsed.type||'その他'},{l:'会場',v:parsed.venue||'-'},{l:'購入サイト',v:parsed.site||'-'},{l:'応募締切',v:parsed.deadline||'-'},{l:'支払締切',v:parsed.pay_deadline||'-'},{l:'メモ',v:(parsed.note||'-').slice(0,60)}];
-    document.getElementById(previewContentId).innerHTML=rows.map(r=>`<div class="prev-row"><div class="prev-lbl">${r.l}</div><div class="prev-val">${r.v}</div></div>`).join('');
-    document.getElementById(previewId).style.display='block';
-    setStatus(statusId,'<span style="color:var(--green)">✓ 解析完了。確認してください</span>');
-  }catch(e){setStatus(statusId,`<span style="color:var(--red)">エラー: ${e.message}</span>`);}
-  document.getElementById(btnId).disabled=false;
-}
-const analyzeTweet=()=>doAnalyze('tweetUrl','aiStatus','aiPreview','previewContent','analyzeBtn');
-const analyzeTweet2=()=>doAnalyze('tweetUrl2','aiStatus2','aiPreview2','previewContent2','analyzeBtn2');
-const setStatus=(id,html)=>document.getElementById(id).innerHTML=html;
-
-function regPending(ev){
-  db.events.push({id:uid(),name:ev.name||'不明',date:ev.date||'',type:ev.type||'その他',venue:ev.venue||'',parking:'',site:ev.site||'',url:ev.url||'',deadline:ev.deadline||'',pay_deadline:ev.pay_deadline||'',members:{},driver:'',note:ev.note||''});
-  saveData();render();
-}
-function confirmRegister(){if(!pendingEvent)return;regPending(pendingEvent);document.getElementById('aiPreview').style.display='none';document.getElementById('tweetUrl').value='';setStatus('aiStatus','<span style="color:var(--green)">✓ 登録しました</span>');pendingEvent=null;}
-function cancelPreview(){document.getElementById('aiPreview').style.display='none';pendingEvent=null;setStatus('aiStatus','');}
-function confirmRegister2(){if(!pendingEvent)return;regPending(pendingEvent);document.getElementById('aiPreview2').style.display='none';document.getElementById('tweetUrl2').value='';setStatus('aiStatus2','<span style="color:var(--green)">✓ 登録しました</span>');pendingEvent=null;}
-function cancelPreview2(){document.getElementById('aiPreview2').style.display='none';pendingEvent=null;setStatus('aiStatus2','');}
-
-// ── Walica import ──
-function walicaToId(nick){
-  const realName=WALICA_MAP[nick.trim()]||nick.trim();
-  const m=cfg.members.find(m=>m.name===realName||nick.includes(m.name));
-  return m?m.id:cfg.members[0].id;
-}
-function importWarikanCSV(input){
-  const file=input.files[0];
-  if(!file) return;
-  const group=document.getElementById('wkImportGroup').value.trim();
-  const stEl=document.getElementById('importStatus');
-  stEl.innerHTML='<div class="spin" style="display:inline-block"></div> 読み込み中...';
-
-  const reader=new FileReader();
-  reader.onload=e=>{
-    try{
-      // BOM除去
-      let text=e.target.result.replace(/^\uFEFF/,'');
-      const lines=text.split(/\r?\n/).filter(l=>l.trim());
-      if(lines.length<2){stEl.innerHTML='<span style="color:var(--red)">データが見つかりませんでした</span>';return;}
-
-      // ヘッダー解析
-      const header=lines[0].split(',').map(h=>h.replace(/"/g,'').trim());
-      const idx={
-        date: header.findIndex(h=>h.includes('登録日')||h.includes('日付')||h.toLowerCase().includes('date')),
-        name: header.findIndex(h=>h.includes('品目')||h.includes('内容')||h.includes('名前')||h.toLowerCase().includes('name')||h.toLowerCase().includes('title')),
-        amount: header.findIndex(h=>h.includes('金額')||h.toLowerCase().includes('amount')),
-        payer: header.findIndex(h=>h.includes('払った人')||h.includes('立替')||h.toLowerCase().includes('payer')),
-        targets: header.findIndex(h=>h.includes('借りている人')||h.includes('対象')||h.toLowerCase().includes('borrower'))
-      };
-
-      let imported=0;
-      for(let i=1;i<lines.length;i++){
-        // CSV行をパース（カンマ区切り、ダブルクォート対応）
-        const cols=[];
-        let cur='',inQ=false;
-        for(let c of lines[i]){
-          if(c==='"'){inQ=!inQ;}
-          else if(c===','&&!inQ){cols.push(cur.trim());cur='';}
-          else cur+=c;
-        }
-        cols.push(cur.trim());
-
-        const rawName=idx.name>=0?cols[idx.name]?.replace(/"/g,'')||'':'支出';
-        const rawAmount=idx.amount>=0?cols[idx.amount]?.replace(/[¥,￥"\s]/g,'')||'0':'0';
-        const rawPayer=idx.payer>=0?cols[idx.payer]?.replace(/"/g,'')||'':'';
-        const rawDate=idx.date>=0?cols[idx.date]?.replace(/"/g,'')||'':'';
-        const rawTargets=idx.targets>=0?cols[idx.targets]?.replace(/"/g,'')||'':'';
-
-        const amount=parseFloat(rawAmount)||0;
-        if(!rawName||amount<=0) continue;
-
-        // 日付変換
-        let isoDate='';
-        if(rawDate){
-          // 2025/11/23 → 2025-11-23
-          isoDate=rawDate.replace(/\//g,'-');
-          if(!/^\d{4}/.test(isoDate)){
-            // MM/DD形式の場合は今年を付ける
-            const parts=isoDate.split('-');
-            if(parts.length===2) isoDate=`${new Date().getFullYear()}-${parts[0].padStart(2,'0')}-${parts[1].padStart(2,'0')}`;
-          }
-        }
-
-        // 支払者名→メンバーID
-        const payerId=walicaToId(rawPayer)||cfg.members[0].id;
-
-        // 借りている人→割り勘対象メンバーID
-        let targets=cfg.members.map(m=>m.id); // デフォルト全員
-        if(rawTargets){
-          const targetNames=rawTargets.split('/').map(n=>n.trim()).filter(n=>n);
-          const targetIds=targetNames.map(n=>walicaToId(n)).filter(id=>id);
-          if(targetIds.length>0) targets=[...new Set(targetIds)];
-        }
-
-        const itemName=(group?group+'｜':'')+rawName;
-        db.warikan.push({
-          id:uid(),
-          name:itemName,
-          payer:payerId,
-          amount,
-          targets,
-          date:isoDate||new Date().toISOString().slice(0,10),
-          note:'ワリカCSVインポート'
-        });
-        imported++;
-      }
-
-      if(!imported){stEl.innerHTML='<span style="color:var(--red)">取り込めませんでした。CSVの形式を確認してください。</span>';input.value='';return;}
-      saveData();render();
-      stEl.innerHTML=`<span style="color:var(--green)">✓ ${imported}件を取り込みました！</span>`;
-      document.getElementById('wkImportGroup').value='';
-    }catch(err){
-      stEl.innerHTML=`<span style="color:var(--red)">エラー: ${err.message}</span>`;
-    }
-    input.value='';
-  };
-  reader.readAsText(file,'UTF-8');
-}
-
-// ── Settings save ──
-function saveGasUrl(){
-  const url=document.getElementById('gasUrl').value.trim();
-  if(!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(url)){alert('「https://script.google.com/macros/s/…/exec」の形のURLを入力してください');return;}
-  if(url!==cfg.gasUrl){snap=null;try{localStorage.removeItem(SKEY);}catch(e){}}   // 別のシートに切り替えたら同期をやり直す
-  cfg.gasUrl=url;saveCfgLocal();
-  document.getElementById('gasStatus').style.display='block';
-  loadData();
-}
-async function saveApiKey(){
-  const key=document.getElementById('cfg_api').value.trim();
-  if(!key){alert('APIキーを入力してください');return;}
-  if(!cfg.gasUrl){alert('先にGAS URLを登録してください');return;}
-  try{
-    await gasPost('setApiKey',{apiKey:key});
-    cfg.hasApiKey=true;saveCfgLocal();
-    document.getElementById('cfg_api').value='';loadSettingsUI();
-    alert('APIキーを保存しました（全員のツイート解析で使えます）');
-  }catch(e){alert('保存できませんでした: '+e.message);}
-}
-function loadSettingsUI(){
-  document.getElementById('gasUrl').value=cfg.gasUrl||'';
-  document.getElementById('cfg_api').value='';
-  document.getElementById('apiKeyState').innerHTML=cfg.hasApiKey?'<span style="color:var(--green)">✅ 登録済み</span>':'<span style="color:var(--amber)">未登録</span>';
-  if(cfg.gasUrl)document.getElementById('gasStatus').style.display='block';
-  renderMemberEditList();
-}
-
-// ── 招待リンク生成（GAS URLだけを渡す。APIキーは含めない） ──
-function generateInvite(){
-  if(!cfg.gasUrl){alert('先にGAS URLを登録・保存してください');return;}
-  const baseUrl=location.href.split('?')[0].split('#')[0];
-  const inviteUrl=`${baseUrl}?${new URLSearchParams({g:btoa(cfg.gasUrl)}).toString()}`;
-  document.getElementById('inviteLink').value=inviteUrl;
-  document.getElementById('inviteArea').style.display='block';
-}
-function copyInviteLink(){
-  const link=document.getElementById('inviteLink').value;
-  navigator.clipboard.writeText(link).then(()=>{
-    const el=document.getElementById('inviteCopied');
-    el.style.display='block';
-    setTimeout(()=>el.style.display='none',4000);
-  });
-}
-
-// ── 起動時にURLパラメータから設定を自動読み込み ──
-function applyInviteParams(){
-  const params=new URLSearchParams(location.search);
-  const g=params.get('g');
-  if(!g&&!params.get('a')) return false;
-  try{
-    if(g){const url=atob(g);if(url!==cfg.gasUrl){snap=null;try{localStorage.removeItem(SKEY);}catch(e){}}cfg.gasUrl=url;}
-    saveCfgLocal();
-    history.replaceState({},'',location.href.split('?')[0]);   // キーやURLを画面のURLに残さない
-    return !!g;
-  }catch(e){return false;}
-}
-
-// 以前この端末に保存していたAPIキーは、サーバー側へ移してから端末から消す
-async function migrateLegacyApiKey(){
-  if(!legacyApiKey||!cfg.gasUrl)return;
-  try{if(!cfg.hasApiKey)await gasPost('setApiKey',{apiKey:legacyApiKey});cfg.hasApiKey=true;}catch(e){return;}
-  legacyApiKey='';saveCfgLocal();loadSettingsUI();
-}
-
-// ── アプリのインストール ──
-let installPrompt=null;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;document.getElementById('installBtn').style.display='block';});
-async function installApp(){if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;document.getElementById('installBtn').style.display='none';}
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
-
-// ── Render ──
-function render(){
-  buildEventSelects();
-  renderDash();renderEvents();renderCalendar();
-  renderTickets();renderWarikan();renderDrive();
-  updateAlertBadge();
-}
-
-function updateAlertBadge(){
-  const list=getDeadlines();
-  document.getElementById('alertCount').textContent=list.length;
-  document.getElementById('alertBtn').classList.toggle('show',list.length>0);
-}
-
-const typeTag=t=>{const m={ライブ:'t-pink',特典会:'t-amber',リリイベ:'t-green',その他:'t-gray'};return`<span class="tag ${m[t]||'t-gray'}">${t}</span>`;};
-
-function evCardHTML(e){
-  const memNames=cfg.members.filter(m=>e.members&&e.members[m.id]).map(m=>m.name);
-  const dl=e.deadline&&(urgency(e.deadline)==='today'||urgency(e.deadline)==='soon')?`<span class="tag t-red">⏰${fmtD(e.deadline)}</span>`:'';
-  return`<div class="ev-card">
-    <div class="ev-row">
-      <div class="ev-date"><div class="ev-mon">${fmtMon(e.date)}</div><div class="ev-day">${fmtDay(e.date)}</div></div>
-      <div class="ev-info">
-        <div class="ev-name">${e.name}</div>
-        <div class="ev-tags">
-          ${typeTag(e.type)}
-          ${e.venue?`<span class="tag t-gray">📍${e.venue}</span>`:''}
-          ${memNames.length?`<span class="tag t-blue">${memNames.join('・')}</span>`:''}
-          ${dl}
-        </div>
-        <div class="ev-tags" style="margin-top:4px">
-          ${e.driver?`<span class="tag t-amber">🚗${mName(e.driver)}</span>`:''}
-          ${e.parking?`<span class="tag t-gray">🅿${e.parking}</span>`:''}
-          ${e.site?`<span class="tag t-gray">${e.site}</span>`:''}
-          ${e.url?`<a href="${e.url}" target="_blank" class="tag t-blue" style="text-decoration:none">🔗</a>`:''}
-          ${e.source==='takanekofan'?`<span class="tag t-gray">📅自動取得</span>`:''}
-        </div>
-        ${e.note?`<div style="font-size:11px;color:var(--text-muted);margin-top:5px;line-height:1.5">${e.note.slice(0,80)}${e.note.length>80?'…':''}</div>`:''}
-      </div>
-      <button class="btn btn-danger btn-xs" onclick="deleteItem('events','${e.id}')" style="flex-shrink:0;align-self:flex-start">🗑</button>
-    </div>
-  </div>`;
-}
-
-function renderDash(){
-  const tE=db.events.length;
-  const tT=db.tickets.reduce((s,t)=>s+cfg.members.reduce((ss,m)=>ss+(+t['m_'+m.id]||0),0),0);
-  const tS=db.warikan.reduce((s,w)=>s+(+w.amount||0),0);
-  const tK=db.drives.reduce((s,d)=>s+(+d.km||0),0);
-  document.getElementById('dashStats').innerHTML=`
-    <div class="stat-card"><div class="stat-icon">📅</div><div class="stat-val">${tE}</div><div class="stat-label">イベント数</div></div>
-    <div class="stat-card"><div class="stat-icon">🎫</div><div class="stat-val">${tT}</div><div class="stat-label">購入枚数（累計）</div></div>
-    <div class="stat-card"><div class="stat-icon">💰</div><div class="stat-val">${tS>=10000?'¥'+Math.round(tS/1000)+'k':fmtY(tS)}</div><div class="stat-label">総支出</div></div>
-    <div class="stat-card"><div class="stat-icon">🛣</div><div class="stat-val">${Math.round(tK).toLocaleString()}</div><div class="stat-label">走行距離（km）</div></div>`;
-  const dl=getDeadlines();
-  document.getElementById('dashAlerts').innerHTML=dl.length?`<div class="al-box">
-    <div class="al-title">🔔 締切間近</div>
-    ${dl.slice(0,3).map(a=>`<div class="al-row"><div class="al-text"><b>${a.name}</b> <span style="color:var(--text-muted);font-size:11px">${a.type}</span></div><div class="al-days">${a.days===0?'本日！':a.days+'日後'}</div></div>`).join('')}
-  </div>`:'';
-  const now=new Date(new Date().toDateString());
-  const upcoming=[...db.events].sort((a,b)=>new Date(a.date)-new Date(b.date)).filter(e=>!e.date||new Date(e.date)>=now).slice(0,5);
-  const link=cfg.gasUrl?'':`<div class="al-box" style="border-color:var(--amber);background:var(--amber-light)"><div class="al-title" style="color:var(--amber)">⚠️ まだ共有データとつながっていません</div><div style="font-size:12px;line-height:1.7;color:var(--text)">この端末のデータは他のメンバーと共有されず、今後の予定も自動で入りません。<br>メンバーから届いた<b>招待リンク</b>を開くか、設定タブで「ウェブアプリURL」を登録してください。</div></div>`;
-  document.getElementById('dashEvents').innerHTML=link+(upcoming.length?upcoming.map(evCardHTML).join(''):`<div class="empty"><div class="empty-ico">📅</div>今後の予定はまだありません<br><span style="font-size:11px">高嶺のなでしこのライブ・リリイベは自動で入ります</span></div>`);
-}
-
-let evFilter='all';
-function renderEvents(){
-  const filtered=evFilter==='all'?db.events:db.events.filter(e=>e.type===evFilter);
-  const sorted=[...filtered].sort((a,b)=>new Date(a.date)-new Date(b.date));
-  document.getElementById('evList').innerHTML=sorted.length?sorted.map(evCardHTML).join(''):`<div class="empty"><div class="empty-ico">📅</div>イベントがありません</div>`;
-}
-
-function renderTickets(){
-  const el=document.getElementById('tkList');
-  if(!db.tickets.length){el.innerHTML=`<div class="empty"><div class="empty-ico">🎫</div>チケットがありません</div>`;return;}
-  el.innerHTML=db.tickets.map(t=>{
-    const total=cfg.members.reduce((s,m)=>s+(+t['m_'+m.id]||0),0);
-    const maxV=Math.max(...cfg.members.map(m=>+t['m_'+m.id]||0),1);
-    const price=+t.price||0;
-    return`<div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:9px">
-        <div><div style="font-size:14px;font-weight:800">${t.event_name||'イベント未設定'}</div>
-        <div style="font-size:11px;color:var(--text-muted);margin-top:2px">${t.type} ・ ${t.site||''} ・ ${t.method}</div></div>
-        <div style="display:flex;gap:5px;align-items:center">
-          <span class="tag t-green">計 ${total}${t.type==='特典会部数'?'部':'枚'}</span>
-          <button class="btn btn-danger btn-xs" onclick="deleteItem('tickets','${t.id}')">🗑</button>
-        </div>
-      </div>
-      ${cfg.members.map(m=>{const cnt=+t['m_'+m.id]||0;return`
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px">
-          <div class="av" style="width:24px;height:24px;font-size:11px;background:${m.bg};color:${m.color}">${m.name.slice(0,1)}</div>
-          <div style="font-size:12px;font-weight:600;min-width:32px">${m.name}</div>
-          <div class="prog" style="flex:1"><div class="prog-fill" style="width:${maxV?Math.round(cnt/maxV*100):0}%;background:${m.color}"></div></div>
-          <div style="font-size:13px;font-weight:800;min-width:16px;text-align:right">${cnt}</div>
-          ${price?`<div style="font-size:11px;color:var(--text-muted);min-width:46px;text-align:right">${fmtY(cnt*price)}</div>`:''}
-        </div>`;}).join('')}
-      ${price?`<div style="font-size:11px;color:var(--text-muted);text-align:right;margin-top:3px">合計 ${fmtY(total*price)}</div>`:''}
-    </div>`;
-  }).join('');
-}
-
-function calcWk(){
+// ════════ 計算（割り勘・精算・集計） ════════
+/** 割り勘のリストから、各メンバーの立替(paid)・負担(share)・残高(bal=paid-share)を出す */
+function balances(list){
   const paid={},share={};
   cfg.members.forEach(m=>{paid[m.id]=0;share[m.id]=0;});
-  db.warikan.forEach(w=>{
-    if(paid[w.payer]!==undefined)paid[w.payer]+=(+w.amount||0);
-    const tgts=w.targets||cfg.members.map(m=>m.id);
-    const each=Math.round((+w.amount||0)/tgts.length);
-    tgts.forEach(id=>{if(share[id]!==undefined)share[id]+=each;});
+  list.forEach(w=>{
+    const a=+w.amount||0,t=(w.targets&&w.targets.length)?w.targets:cfg.members.map(m=>m.id);
+    if(paid[w.payer]!==undefined)paid[w.payer]+=a;
+    t.forEach(id=>{if(share[id]!==undefined)share[id]+=a/t.length;});
   });
-  const bal={};cfg.members.forEach(m=>bal[m.id]=Math.round(paid[m.id]-share[m.id]));
+  const bal={};cfg.members.forEach(m=>bal[m.id]=paid[m.id]-share[m.id]);
   return{paid,share,bal};
 }
-
-function renderWarikan(){
-  const el=document.getElementById('wkList');
-  if(!db.warikan.length){el.innerHTML=`<div class="empty"><div class="empty-ico">🧾</div>支出がありません<br><span style="font-size:11px">上のインポートで過去データを取り込めます</span></div>`;return;}
-  const{bal}=calcWk(),total=db.warikan.reduce((s,w)=>s+(+w.amount||0),0);
-  const cols=Math.min(cfg.members.length,3);
-  let html=`<div class="card" style="margin-bottom:12px">
-    <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;font-weight:600">総支出</div>
-    <div style="font-size:28px;font-weight:800;margin-bottom:4px">${fmtY(total)}</div>
-    <div class="bal-grid" style="grid-template-columns:repeat(${cols},1fr)">
-      ${cfg.members.map(m=>`<div class="bal-item">
-        <div class="bal-name">${m.name}</div>
-        <div class="bal-val ${bal[m.id]>0?'pos':bal[m.id]<0?'neg':'zero'}">${bal[m.id]>0?'+':''}${fmtY(bal[m.id])}</div>
-        <div style="font-size:10px;color:var(--text-muted)">${bal[m.id]>0?'受取':bal[m.id]<0?'支払':'精算済'}</div>
-      </div>`).join('')}
-    </div>
-  </div><div class="sec">支出一覧</div>`;
-  html+=[...db.warikan].sort((a,b)=>new Date(b.date)-new Date(a.date)).map(w=>{
-    const tgts=w.targets||cfg.members.map(m=>m.id),each=Math.round((+w.amount||0)/tgts.length);
-    return`<div class="card" style="margin-bottom:8px">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start">
-        <div style="flex:1;min-width:0">
-          <div style="font-size:14px;font-weight:700">${w.name}</div>
-          <div style="font-size:11px;color:var(--text-muted);margin-top:3px;line-height:1.6">
-            ${fmtD(w.date)} ・ ${mName(w.payer)}が立替<br>
-            ${tgts.map(id=>mName(id)).join('・')}で割勘 → 1人 ${fmtY(each)}
-          </div>
-          ${w.note==='ワリカからインポート'?`<span class="tag t-gray" style="margin-top:4px;font-size:10px">📥インポート</span>`:''}
-        </div>
-        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:10px">
-          <div style="font-size:16px;font-weight:800">${fmtY(+w.amount)}</div>
-          <button class="btn btn-danger btn-xs" onclick="deleteItem('warikan','${w.id}')">🗑</button>
-        </div>
-      </div>
-    </div>`;
-  }).join('');
-  el.innerHTML=html;
-}
-
-function renderDrive(){
-  const tK=db.drives.reduce((s,d)=>s+(+d.km||0),0),tG=db.drives.reduce((s,d)=>s+(+d.gas||0)+(+d.toll||0),0);
-  document.getElementById('dvStats').innerHTML=`
-    <div class="stat-card"><div class="stat-icon">🛣</div><div class="stat-val">${Math.round(tK).toLocaleString()}</div><div class="stat-label">総走行距離（km）</div></div>
-    <div class="stat-card"><div class="stat-icon">⛽</div><div class="stat-val">${tG>=10000?'¥'+Math.round(tG/1000)+'k':fmtY(tG)}</div><div class="stat-label">交通費合計</div></div>`;
-  const byM={};cfg.members.forEach(m=>{byM[m.id]={km:0,count:0,gas:0};});
-  db.drives.forEach(d=>{if(byM[d.driver]){byM[d.driver].km+=+d.km||0;byM[d.driver].count++;byM[d.driver].gas+=(+d.gas||0)+(+d.toll||0);}});
-  document.getElementById('dvList').innerHTML=cfg.members.map(m=>`
-    <div class="card" style="display:flex;align-items:center;gap:12px">
-      <div class="av" style="width:40px;height:40px;font-size:16px;background:${m.bg};color:${m.color}">${m.name.slice(0,1)}</div>
-      <div style="flex:1;min-width:0">
-        <div style="font-size:14px;font-weight:700">${m.name}</div>
-        <div style="font-size:11px;color:var(--text-muted)">${byM[m.id].count}回担当 ・ ${fmtY(byM[m.id].gas)}</div>
-        <div class="prog" style="margin-top:5px"><div class="prog-fill" style="width:${tK?Math.round(byM[m.id].km/tK*100):0}%;background:${m.color}"></div></div>
-      </div>
-      <div style="text-align:right;flex-shrink:0">
-        <div style="font-size:16px;font-weight:800">${Math.round(byM[m.id].km).toLocaleString()}</div>
-        <div style="font-size:11px;color:var(--text-muted)">km / ${tK?Math.round(byM[m.id].km/tK*100):0}%</div>
-      </div>
-    </div>`).join('');
-  const sorted=[...db.drives].sort((a,b)=>new Date(b.date)-new Date(a.date));
-  document.getElementById('dvHistory').innerHTML=sorted.length?sorted.map(d=>`
-    <div class="card" style="margin-bottom:8px">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start">
-        <div>
-          <div style="font-size:13px;font-weight:700">${d.event_name||'イベント未設定'}</div>
-          <div style="font-size:11px;color:var(--text-muted);margin-top:3px">
-            ${fmtD(d.date)} ・ ${mName(d.driver)} ・ ${Math.round(+d.km)}km
-            ${+d.gas?` ・ ⛽${fmtY(+d.gas)}`:''}${+d.toll?` ・ 🛣${fmtY(+d.toll)}`:''}
-          </div>
-          ${d.note?`<div style="font-size:11px;color:var(--text-muted)">${d.note}</div>`:''}
-        </div>
-        <button class="btn btn-danger btn-xs" onclick="deleteItem('drives','${d.id}')">🗑</button>
-      </div>
-    </div>`).join(''):`<div class="empty"><div class="empty-ico">🚗</div>記録がありません</div>`;
-}
-
-// ── CRUD ──
-function saveEvent(){
-  const name=document.getElementById('ev_name').value.trim();
-  if(!name){alert('イベント名を入力してください');return;}
-  const members={};cfg.members.forEach(m=>{members[m.id]=document.getElementById('ev_m_'+m.id)?.checked||false;});
-  db.events.push({id:uid(),name,date:document.getElementById('ev_date').value,type:document.getElementById('ev_type').value,venue:document.getElementById('ev_venue').value,parking:document.getElementById('ev_parking').value,site:document.getElementById('ev_site').value,url:document.getElementById('ev_url').value,deadline:document.getElementById('ev_deadline').value,pay_deadline:document.getElementById('ev_pay_deadline').value,members,driver:document.getElementById('ev_driver').value,note:document.getElementById('ev_note').value});
-  saveData();render();closeModal('evModal');
-  ['ev_name','ev_date','ev_venue','ev_parking','ev_site','ev_url','ev_deadline','ev_pay_deadline','ev_note'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
-}
-function saveTicket(){
-  const evId=document.getElementById('tk_event').value;
-  const t={id:uid(),event_id:evId,event_name:evId?db.events.find(e=>e.id===evId)?.name:'',type:document.getElementById('tk_type').value,site:document.getElementById('tk_site').value,price:document.getElementById('tk_price').value||0,method:document.getElementById('tk_method').value,note:document.getElementById('tk_note').value};
-  cfg.members.forEach(m=>{t['m_'+m.id]=document.getElementById('tk_m_'+m.id)?.value||0;});
-  db.tickets.push(t);saveData();render();closeModal('tkModal');
-}
-function saveWarikan(){
-  const name=document.getElementById('wk_name').value.trim(),amount=document.getElementById('wk_amount').value;
-  if(!name||!amount){alert('内容と金額を入力してください');return;}
-  const targets=cfg.members.filter(m=>document.getElementById('wk_t_'+m.id)?.checked).map(m=>m.id);
-  if(!targets.length){alert('割り勘対象を選択してください');return;}
-  db.warikan.push({id:uid(),name,payer:document.getElementById('wk_payer').value,amount:+amount,targets,date:document.getElementById('wk_date').value||new Date().toISOString().slice(0,10),note:document.getElementById('wk_note').value});
-  saveData();render();closeModal('wkModal');
-  ['wk_name','wk_amount','wk_date','wk_note'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
-}
-function saveDrive(){
-  const km=document.getElementById('dv_km').value;if(!km){alert('走行距離を入力してください');return;}
-  const evId=document.getElementById('dv_event').value;
-  db.drives.push({id:uid(),event_id:evId,event_name:evId?db.events.find(e=>e.id===evId)?.name:'',driver:document.getElementById('dv_driver').value,km:+km,gas:document.getElementById('dv_gas').value||0,toll:document.getElementById('dv_toll').value||0,date:document.getElementById('dv_date').value||new Date().toISOString().slice(0,10),note:document.getElementById('dv_note').value});
-  saveData();render();closeModal('dvModal');
-  ['dv_km','dv_gas','dv_toll','dv_date','dv_note'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
-}
-function deleteItem(type,id){if(!confirm('削除しますか？'))return;db[type]=db[type].filter(i=>i.id!==id);saveData();render();}
-
-// ── Modals ──
-function openModal(id){
-  if(id==='alertModal'){
-    const list=getDeadlines();
-    document.getElementById('alertList').innerHTML=list.length?list.map(a=>`<div class="al-row" style="padding:10px 0"><div class="al-text"><b>${a.name}</b><br><span style="color:var(--text-muted);font-size:11px">${a.type}</span></div><div class="al-days">${a.days===0?'本日！':a.days+'日後'}</div></div>`).join(''):`<div class="empty"><div class="empty-ico">✅</div>締切間近のものはありません</div>`;
+/** 残高から「誰が誰にいくら払えば終わるか」を少ない回数で出す */
+function transfers(bal){
+  const cr=[],dr=[];
+  Object.entries(bal).forEach(([id,v])=>{const r=Math.round(v);if(r>0)cr.push([id,r]);else if(r<0)dr.push([id,-r]);});
+  cr.sort((a,b)=>b[1]-a[1]);dr.sort((a,b)=>b[1]-a[1]);
+  const out=[];let i=0,j=0;
+  while(i<dr.length&&j<cr.length){
+    const x=Math.min(dr[i][1],cr[j][1]);
+    if(x>0)out.push({from:dr[i][0],to:cr[j][0],amount:x});
+    dr[i][1]-=x;cr[j][1]-=x;if(dr[i][1]===0)i++;if(cr[j][1]===0)j++;
   }
-  document.getElementById(id).classList.add('show');
+  return out;
 }
-const closeModal=id=>document.getElementById(id).classList.remove('show');
+const unsettledExp=()=>db.warikan.filter(w=>{const e=evById(w.eventId);return!(e&&e.settled);});
+const expDate=w=>{const e=evById(w.eventId);return(e&&e.date)||w.date||'';};
+const yearOf=s=>s?s.slice(0,4):'';
 
-// ── Tab switch ──
-function switchTab(tab,el){
-  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
-  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('on'));
-  document.getElementById('panel-'+tab).classList.add('on');
-  el.classList.add('on');
-  if(tab==='events')renderCalendar();
+// ════════ 画面 ════════
+function render(){
+  renderHome();renderCal();renderPay();renderStat();renderSet();
+  $('fab').classList.toggle('show',ui.tab==='pay'||ui.tab==='home');
+}
+function evRow(e){
+  const p=dParts(e.date),past=e.date<todayStr(),att=attendees(e),sum=expOf(e).reduce((s,w)=>s+(+w.amount||0),0);
+  return `<div class="ev ${past?'past':''} ${att.length?'att':''}" onclick="openEvent('${e.id}')">
+    <div class="ev-d"><span>${p.m}月</span><b>${p.d}</b><span>${p.w}</span></div>
+    <div class="ev-m"><div class="ev-n">${esc(e.name)}</div>
+      <div class="ev-s">${typeTag(e)}${e.venue?`<span class="tag">📍${esc(e.venue)}</span>`:''}${sum?`<span class="tag t-amber">${yen(sum)}</span>`:''}${e.settled?'<span class="tag t-green">精算済</span>':''}</div></div>
+    ${att.length?memberDots(att):''}
+  </div>`;
+}
+function typeTag(e){const m={'ライブ':'t-pink','リリイベ':'t-blue','特典会':'t-green'};return `<span class="tag ${m[e.type]||''}">${esc(e.type||'その他')}</span>`;}
+
+function renderHome(){
+  const t=todayStr(),up=db.events.filter(e=>e.date>=t).sort((a,b)=>a.date.localeCompare(b.date));
+  const mine=up.filter(isAtt),next=(mine.length?mine:up).slice(0,4);
+  const u=balances(unsettledExp()),tr=transfers(u.bal);
+  const y=String(new Date().getFullYear()),yExp=db.warikan.filter(w=>yearOf(expDate(w))===y);
+  const yEv=db.events.filter(e=>yearOf(e.date)===y&&e.date<=t&&isAtt(e));
+  const yKm=yEv.reduce((s,e)=>s+(+e.km||0),0);
+  let h='';
+  if(!cfg.gasUrl)h+=`<div class="banner"><b>⚠️ 共有データにつながっていません</b><br>この端末のデータは他のメンバーと共有されず、予定も自動で入りません。メンバーから届いた<b>招待リンク</b>を開いてください。</div>`;
+  h+=`<div class="sec">次の予定 <button class="btn btn-sm" onclick="go('cal')">カレンダー</button></div>`;
+  h+=next.length?next.map(evRow).join(''):`<div class="empty">今後の予定はまだありません<br>高嶺のなでしこのライブ・リリイベは自動で入ります</div>`;
+  if(up.length&&!mine.length)h+=`<div class="muted" style="margin:-2px 2px 8px">予定をタップして、行く人に印を付けてください</div>`;
+  h+=`<div class="sec">未精算 <button class="btn btn-sm" onclick="go('pay')">精算へ</button></div><div class="card">`;
+  h+=tr.length?tr.map(x=>`<div class="row"><span>${esc(member(x.from).name)} → ${esc(member(x.to).name)}</span><span class="r">${yen(x.amount)}</span></div>`).join(''):`<div class="muted">未精算はありません 🎉</div>`;
+  h+=`</div><div class="sec">${y}年のまとめ</div><div class="grid g3">
+    <div class="tile"><div class="v">${yEv.length}</div><div class="l">参加イベント</div></div>
+    <div class="tile"><div class="v">${yen(yExp.reduce((s,w)=>s+(+w.amount||0),0))}</div><div class="l">3人の総支出</div></div>
+    <div class="tile"><div class="v">${km(yKm)}</div><div class="l">移動距離（往復）</div></div></div>`;
+  $('p-home').innerHTML=h;
 }
 
-// ── Event listeners ──
-document.querySelectorAll('#evFilter .chip').forEach(chip=>{
-  chip.addEventListener('click',()=>{
-    document.querySelectorAll('#evFilter .chip').forEach(c=>c.classList.remove('on'));
-    chip.classList.add('on');evFilter=chip.dataset.filter;renderEvents();
-  });
-});
-document.querySelectorAll('.modal-bg').forEach(bg=>{
-  bg.addEventListener('click',e=>{if(e.target===bg)bg.classList.remove('show');});
-});
-
-// ── Boot ──
-loadCfg();
-const hadInvite=applyInviteParams();
-if(hadInvite){
-  setTimeout(()=>{
-    const toast=document.createElement('div');
-    toast.style.cssText='position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#1e293b;color:#fff;padding:10px 20px;border-radius:999px;font-size:13px;font-weight:700;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,.3)';
-    toast.textContent='✅ 設定が完了しました！';
-    document.body.appendChild(toast);
-    setTimeout(()=>toast.remove(),3000);
-  },500);
+function renderCal(){
+  if(!ui.calY){const d=new Date();ui.calY=d.getFullYear();ui.calM=d.getMonth()+1;}
+  const y=ui.calY,m=ui.calM,first=new Date(y,m-1,1),days=new Date(y,m,0).getDate(),start=first.getDay(),t=todayStr();
+  const ym=`${y}-${pad(m)}`;
+  let evs=db.events.filter(e=>e.date&&e.date.startsWith(ym));
+  if(ui.calFilter==='att')evs=evs.filter(isAtt);
+  if(ui.calFilter==='live')evs=evs.filter(e=>e.type==='ライブ');
+  const byDay={};evs.forEach(e=>{(byDay[e.date]=byDay[e.date]||[]).push(e);});
+  let h=`<div class="chips">${[['all','すべて'],['att','参加した'],['live','ライブ']].map(([k,l])=>`<button class="chip ${ui.calFilter===k?'on':''}" onclick="ui.calFilter='${k}';ui.calSel=null;renderCal()">${l}</button>`).join('')}<button class="chip" onclick="openNewEvent()">＋予定を追加</button></div>`;
+  h+=`<div class="card" style="padding:10px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <button class="btn btn-sm" onclick="calMove(-1)">‹</button><b>${y}年${m}月</b><button class="btn btn-sm" onclick="calMove(1)">›</button></div><div class="cal">`;
+  h+=[...WD].map(w=>`<div class="h">${w}</div>`).join('');
+  for(let i=0;i<start;i++)h+=`<div class="c o"></div>`;
+  for(let d=1;d<=days;d++){
+    const ds=`${ym}-${pad(d)}`,list=byDay[ds]||[];
+    h+=`<div class="c ${ds===t?'t':''} ${ui.calSel===ds?'sel':''}" onclick="ui.calSel=ui.calSel==='${ds}'?null:'${ds}';renderCal()">${d}${list.length?`<i class="${list.some(isAtt)?'a':''}"></i>`:''}</div>`;
+  }
+  h+=`</div></div>`;
+  const shown=(ui.calSel?evs.filter(e=>e.date===ui.calSel):evs).sort((a,b)=>a.date.localeCompare(b.date));
+  h+=`<div class="sec">${ui.calSel?fmtDate(ui.calSel):`${m}月の予定`}（${shown.length}件）</div>`;
+  h+=shown.length?shown.map(evRow).join(''):`<div class="empty">予定はありません</div>`;
+  $('p-cal').innerHTML=h;
 }
-saveCfgLocal();          // 端末に残っていたAPIキーを消した状態で保存し直す
-loadSettingsUI();
-buildAllForms();
-loadData().then(migrateLegacyApiKey);
+function calMove(n){ui.calM+=n;if(ui.calM<1){ui.calM=12;ui.calY--;}if(ui.calM>12){ui.calM=1;ui.calY++;}ui.calSel=null;renderCal();}
+
+function renderPay(){
+  const un=unsettledExp(),b=balances(un),tr=transfers(b.bal);
+  const groups={};
+  un.forEach(w=>{const k=w.eventId||'_none';(groups[k]=groups[k]||[]).push(w);});
+  const evKeys=Object.keys(groups).sort((a,b)=>{const da=a==='_none'?'':(evById(a)||{}).date||'',dbb=b==='_none'?'':(evById(b)||{}).date||'';return dbb.localeCompare(da);});
+  let h=`<div class="sec">未精算の残高</div><div class="card"><div class="grid g3" style="margin-bottom:10px">${cfg.members.map(m=>{const v=Math.round(b.bal[m.id]);return `<div style="text-align:center"><div class="muted">${esc(m.name)}</div><div style="font-size:17px;font-weight:800" class="${v>0?'pos':v<0?'neg':''}">${v>0?'+':''}${yen(v)}</div><div class="muted" style="font-size:10px">${v>0?'受け取る':v<0?'払う':'なし'}</div></div>`;}).join('')}</div>`;
+  h+=tr.length?`<div class="fl">この送金で精算が終わります</div>`+tr.map(x=>`<div class="row"><span>${esc(member(x.from).name)} → ${esc(member(x.to).name)}</span><span class="r">${yen(x.amount)}</span></div>`).join(''):`<div class="muted">未精算はありません 🎉</div>`;
+  h+=`</div>`;
+  if(evKeys.length){
+    h+=`<div class="sec">イベント別（未精算 ${evKeys.length}件）<button class="btn btn-sm" onclick="openBulkSettle()">まとめて精算済みに</button></div>`;
+    h+=evKeys.map(k=>{
+      const list=groups[k],e=k==='_none'?null:evById(k),sum=list.reduce((s,w)=>s+(+w.amount||0),0),eb=balances(list),et=transfers(eb.bal);
+      return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+        <div style="min-width:0" onclick="${e?`openEvent('${e.id}')`:''}"><div style="font-weight:800;font-size:14px;line-height:1.4">${e?esc(e.name):'イベント未設定'}</div><div class="muted">${e?fmtDate(e.date):''} ・ ${list.length}件 ${yen(sum)}</div></div>
+        ${e?`<button class="btn btn-sm" onclick="setSettled('${e.id}',true)">精算済みに</button>`:''}</div>
+        <div style="margin-top:6px">${et.map(x=>`<div class="row"><span>${esc(member(x.from).name)} → ${esc(member(x.to).name)}</span><span class="r">${yen(x.amount)}</span></div>`).join('')}</div></div>`;
+    }).join('');
+  }
+  const done=db.events.filter(e=>e.settled&&expOf(e).length).sort((a,b)=>b.date.localeCompare(a.date));
+  if(done.length)h+=`<div class="sec">精算済み（${done.length}件）</div>`+done.map(e=>`<div class="row" onclick="openEvent('${e.id}')"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${fmtDate(e.date)} ${esc(e.name)}</span><span class="r">${yen(expOf(e).reduce((s,w)=>s+(+w.amount||0),0))}</span></div>`).join('');
+  $('p-pay').innerHTML=h;
+}
+function setSettled(id,v){const e=evById(id);if(!e)return;e.settled=v;save();toast(v?'精算済みにしました':'未精算に戻しました');}
+function openBulkSettle(){
+  openSheet(`<h2>まとめて精算済みにする</h2><p class="muted" style="margin-bottom:12px">指定した日までのイベントを、すべて精算済みにします（あとから1件ずつ戻せます）。</p>
+  <div class="fg"><div class="fl">この日までのイベント</div><input class="fi" type="date" id="bulkDate" value="${todayStr()}"></div>
+  <button class="btn btn-pink btn-full" onclick="bulkSettle()">精算済みにする</button>`);
+}
+function bulkSettle(){
+  const d=$('bulkDate').value;if(!d)return;let n=0;
+  db.events.forEach(e=>{if(e.date<=d&&!e.settled&&expOf(e).length){e.settled=true;n++;}});
+  closeSheet();save();toast(`${n}件を精算済みにしました`);
+}
+
+function renderStat(){
+  const years=[...new Set(db.warikan.map(w=>yearOf(expDate(w))).concat(db.events.filter(isAtt).map(e=>yearOf(e.date))).filter(Boolean))].sort().reverse();
+  const Y=ui.statYear,inY=s=>Y==='all'||yearOf(s)===Y,t=todayStr();
+  const ex=db.warikan.filter(w=>inY(expDate(w))),b=balances(ex);
+  const evs=db.events.filter(e=>inY(e.date)&&e.date<=t&&isAtt(e));
+  let h=`<div class="chips">${[['all','全期間']].concat(years.map(y=>[y,y+'年'])).map(([k,l])=>`<button class="chip ${Y===k?'on':''}" onclick="ui.statYear='${k}';renderStat()">${l}</button>`).join('')}</div>`;
+  const total=ex.reduce((s,w)=>s+(+w.amount||0),0);
+  h+=`<div class="grid g3"><div class="tile"><div class="v">${yen(total)}</div><div class="l">3人の総支出</div></div><div class="tile"><div class="v">${evs.length}</div><div class="l">参加イベント</div></div><div class="tile"><div class="v">${km(evs.reduce((s,e)=>s+(+e.km||0),0))}</div><div class="l">移動距離（往復）</div></div></div>`;
+  h+=`<div class="sec">一人ひとりの総支出（自分の負担分）</div>`;
+  h+=cfg.members.map(m=>{
+    const cat={};ex.forEach(w=>{const tg=(w.targets&&w.targets.length)?w.targets:cfg.members.map(x=>x.id);if(tg.includes(m.id)){const c=catOf(w).k;cat[c]=(cat[c]||0)+(+w.amount||0)/tg.length;}});
+    const mine=evs.filter(e=>e.attend&&e.attend[m.id]),mkm=mine.reduce((s,e)=>s+(+e.km||0),0),drove=mine.filter(e=>e.driver===m.id).length;
+    const share=b.share[m.id]||0,all=[...CATS,OTHER];
+    return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="color:${m.color}">${esc(m.name)}</b><span style="font-size:20px;font-weight:800">${yen(share)}</span></div>
+      <div class="muted" style="margin:2px 0 8px">立て替えた額 ${yen(b.paid[m.id])} ・ 参加 ${mine.length}回 ・ ${km(mkm)}${drove?` ・ 運転 ${drove}回`:''}${mine.length?` ・ 1回あたり ${yen(share/mine.length)}`:''}</div>
+      <div class="bar">${all.map(c=>cat[c.k]?`<span style="width:${(cat[c.k]/share*100).toFixed(1)}%;background:${c.c}"></span>`:'').join('')}</div>
+      <div class="legend">${all.filter(c=>cat[c.k]).map(c=>`<span><i style="background:${c.c}"></i>${c.k} ${yen(cat[c.k])}</span>`).join('')}</div></div>`;
+  }).join('');
+  // 月別
+  const mon={};ex.forEach(w=>{const k=expDate(w).slice(0,7);if(k)mon[k]=(mon[k]||0)+(+w.amount||0);});
+  const mk=Object.keys(mon).sort().slice(-12),mx=Math.max(1,...mk.map(k=>mon[k]));
+  if(mk.length)h+=`<div class="sec">月別の支出（3人合計）</div><div class="card">${mk.map(k=>`<div style="display:flex;align-items:center;gap:8px;margin:5px 0;font-size:12px"><span style="width:52px" class="muted">${k.replace('-','/')}</span><div class="bar" style="flex:1"><span style="width:${(mon[k]/mx*100).toFixed(1)}%;background:var(--pink)"></span></div><span style="width:74px;text-align:right;font-weight:700">${yen(mon[k])}</span></div>`).join('')}</div>`;
+  // イベント別
+  const byEv={};ex.forEach(w=>{if(w.eventId)byEv[w.eventId]=(byEv[w.eventId]||0)+(+w.amount||0);});
+  const top=Object.entries(byEv).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  if(top.length)h+=`<div class="sec">お金がかかったイベント</div><div class="card">${top.map(([id,v])=>{const e=evById(id);return e?`<div class="row" onclick="openEvent('${id}')"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${fmtDate(e.date)} ${esc(e.name)}</span><span class="r">${yen(v)}</span></div>`:'';}).join('')}</div>`;
+  $('p-stat').innerHTML=h;
+}
+
+function renderSet(){
+  let h=`<div class="sec">共有データ</div><div class="card">`;
+  h+=cfg.gasUrl?`<div style="margin-bottom:10px">✅ 接続済み <span class="muted">${lastErr?'（'+esc(lastErr)+'）':''}</span></div>
+    <button class="btn btn-full" onclick="copyInvite()">🔗 メンバー招待リンクをコピー</button>
+    <div class="muted" style="margin-top:8px">LINEで送るだけで、相手のスマホも同じデータにつながります。リンクを知っている人はデータを見たり変更したりできるので、メンバーにだけ送ってください。</div>`
+    :`<div class="muted">メンバーから届いた招待リンクを開くと接続されます。</div>`;
+  h+=`</div><div class="sec">移動距離の拠点</div><div class="card"><div class="fg"><div class="fl">出発地（ここから会場までの車の往復距離を自動計算）</div><input class="fi" id="baseIn" value="${esc(cfg.base)}"></div><button class="btn btn-full" onclick="saveBase()">保存して距離を計算し直す</button></div>`;
+  h+=`<div class="sec">メンバー</div><div class="card">${cfg.members.map((m,i)=>`<div class="fg" style="display:flex;gap:8px;align-items:center"><input class="fi" style="flex:1" value="${esc(m.name)}" onchange="cfg.members[${i}].name=this.value"><div class="toggles">${PALETTE.map(c=>`<button class="tg" style="width:26px;height:26px;padding:0;background:${c};${m.color===c?'outline:3px solid #1e293b33':''}" onclick="cfg.members[${i}].color='${c}';renderSet()"></button>`).join('')}</div></div>`).join('')}
+    <button class="btn btn-full" onclick="saveMembers()">メンバーを保存</button></div>`;
+  h+=`<div class="sec">予定の取り込み</div><div class="card"><div class="muted" style="margin-bottom:8px">高嶺のなでしこの予定は「たかねこの」のカレンダーから自動で取り込みます（6時間おき）。</div><button class="btn btn-full" onclick="refreshSchedule()">今すぐ最新にする</button></div>`;
+  h+=`<div class="sec">アプリ</div><div class="card"><button class="btn btn-pink btn-full" id="installBtn" style="display:${installPrompt?'flex':'none'};margin-bottom:8px" onclick="installApp()">📲 アプリをインストール</button><div class="muted">Android：Chromeの「⋮」→「アプリをインストール」<br>iPhone：Safariの共有ボタン →「ホーム画面に追加」</div></div>
+    <div class="muted" style="text-align:center;margin:16px 0">推し活マネージャー v6.0</div>`;
+  $('p-set').innerHTML=h;
+}
+function copyInvite(){const link=location.origin+location.pathname+'?'+new URLSearchParams({g:btoa(cfg.gasUrl)});navigator.clipboard.writeText(link).then(()=>toast('招待リンクをコピーしました'));}
+async function saveBase(){
+  const v=$('baseIn').value.trim();if(!v)return;
+  try{await gasPost('saveCfg',{base:v});cfg.base=v;saveCfgLocal();toast('距離を計算し直しています…');await gasPost('distances',{limit:12,reset:true});await syncNow(true);fillDistances();}catch(e){toast('保存できませんでした: '+e.message);}
+}
+async function saveMembers(){try{await gasPost('saveCfg',{members:cfg.members});saveCfgLocal();render();toast('保存しました');}catch(e){toast('保存できませんでした: '+e.message);}}
+async function refreshSchedule(){try{toast('取り込み中…');const r=await gasPost('refreshSchedule');await syncNow(true);toast(`取り込みました（新規 ${r.added}件・更新 ${r.updated}件）`);}catch(e){toast('取り込めませんでした: '+e.message);}}
+
+// ════════ シート（イベント詳細・支出入力） ════════
+function openSheet(html){$('sheet').innerHTML='<div class="grab"></div><button class="sheet-x" onclick="closeSheet()" aria-label="閉じる">✕</button>'+html;$('sheetBg').classList.add('show');}
+function closeSheet(){$('sheetBg').classList.remove('show');}
+$('sheetBg').addEventListener('click',e=>{if(e.target===$('sheetBg'))closeSheet();});
+
+function openEvent(id){
+  const e=evById(id);if(!e)return;
+  const list=expOf(e).sort((a,b)=>(a.date||'').localeCompare(b.date||'')),sum=list.reduce((s,w)=>s+(+w.amount||0),0),b=balances(list);
+  const att=attendees(e);
+  let h=`<h2>${esc(e.name)}</h2><div class="ev-s" style="margin-bottom:12px">${typeTag(e)}<span class="tag">${fmtDate(e.date)}</span>${e.venue?`<span class="tag">📍${esc(e.venue)}</span>`:''}${e.tags?`<span class="tag">${esc(e.tags)}</span>`:''}${e.url?`<a class="tag t-blue" href="${esc(e.url)}" target="_blank" rel="noopener">詳細</a>`:''}</div>`;
+  h+=`<div class="fg"><div class="fl">行く人・行った人</div><div class="toggles">${cfg.members.map(m=>`<button class="tg ${e.attend&&e.attend[m.id]?'on':''}" style="${e.attend&&e.attend[m.id]?`background:${m.color};border-color:${m.color}`:''}" onclick="toggleAttend('${e.id}','${m.id}')">${esc(m.name)}</button>`).join('')}</div></div>`;
+  if(att.length){
+    h+=`<div class="grid g2"><div class="fg"><div class="fl">運転した人</div><select class="fi" onchange="setEv('${e.id}','driver',this.value)"><option value="">なし（電車など）</option>${cfg.members.map(m=>`<option value="${m.id}" ${e.driver===m.id?'selected':''}>${esc(m.name)}</option>`).join('')}</select></div>
+      <div class="fg"><div class="fl">往復距離（${esc(cfg.base)}から）</div><input class="fi" type="number" inputmode="numeric" value="${e.km!=null?e.km:''}" placeholder="${e.venue?'自動計算中…':'会場不明'}" onchange="setKm('${e.id}',this.value)"></div></div>`;
+    if(e.kmNote||e.kmAuto===false)h+=`<div class="muted" style="margin:-6px 0 10px">${e.kmAuto===false?'手入力の距離です。<a href="#" onclick="setKm(\''+e.id+'\',\'\');return false">自動計算に戻す</a>':'行き先: '+esc(e.kmNote)}</div>`;
+  }
+  h+=`<div class="sec" style="margin-top:6px">お金（${list.length}件 ${yen(sum)}）<button class="btn btn-sm btn-pink" onclick="openExpense(null,'${e.id}')">＋支出</button></div>`;
+  if(list.length){
+    h+=`<div class="card" style="padding:8px 12px">${list.map(w=>`<div class="row" onclick="openExpense('${w.id}')"><span style="min-width:0"><span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(rawName(w))}</span><span class="muted">${esc(member(w.payer).name)}が立替 → ${(w.targets||[]).map(id=>esc(member(id).name)).join('・')}</span></span><span class="r">${yen(w.amount)}</span></div>`).join('')}</div>`;
+    h+=`<div class="card" style="padding:8px 12px">${cfg.members.map(m=>`<div class="row"><span>${esc(m.name)}の負担</span><span class="r">${yen(b.share[m.id])}</span></div>`).join('')}</div>`;
+    h+=`<div class="switch"><span><b>精算済み</b><br><span class="muted">${e.settled?'このイベントの割り勘は精算が終わっています':'まだ精算していません'}</span></span><button class="btn btn-sm ${e.settled?'':'btn-pink'}" onclick="setSettled('${e.id}',${!e.settled});openEvent('${e.id}')">${e.settled?'未精算に戻す':'精算済みにする'}</button></div>`;
+  }
+  h+=`<div class="fg" style="margin-top:8px"><div class="fl">メモ</div><textarea class="fi" rows="2" onchange="setEv('${e.id}','note',this.value)">${esc(e.note||'')}</textarea></div>`;
+  if(e.source!=='takanekofan')h+=`<button class="btn btn-danger btn-full" onclick="deleteEvent('${e.id}')">この予定を削除</button>`;
+  openSheet(h);
+}
+function toggleAttend(id,mid){const e=evById(id);e.attend=e.attend||{};if(e.attend[mid])delete e.attend[mid];else e.attend[mid]=true;save();openEvent(id);if(isAtt(e)&&e.km==null)setTimeout(fillDistances,800);}
+function setEv(id,k,v){const e=evById(id);e[k]=v;save();}
+function setKm(id,v){const e=evById(id);if(v===''){delete e.km;delete e.kmNote;e.kmAuto=true;save();openEvent(id);setTimeout(fillDistances,800);return;}e.km=Math.max(0,Math.round(+v||0));e.kmAuto=false;e.kmNote='';save();openEvent(id);}
+function deleteEvent(id){if(expOf(evById(id)).length){toast('支出がある予定は削除できません');return;}if(!confirm('この予定を削除しますか？'))return;db.events=db.events.filter(e=>e.id!==id);closeSheet();save();}
+function openNewEvent(){
+  openSheet(`<h2>予定を追加</h2><p class="muted" style="margin-bottom:12px">高嶺のなでしこの予定は自動で入ります。ここでは、それ以外の遠征などを追加します。</p>
+  <div class="fg"><div class="fl">名前</div><input class="fi" id="neName"></div>
+  <div class="grid g2"><div class="fg"><div class="fl">日付</div><input class="fi" type="date" id="neDate" value="${ui.calSel||todayStr()}"></div><div class="fg"><div class="fl">種類</div><select class="fi" id="neType">${['ライブ','特典会','リリイベ','その他'].map(t=>`<option>${t}</option>`).join('')}</select></div></div>
+  <div class="fg"><div class="fl">会場（距離の自動計算に使います）</div><input class="fi" id="neVenue"></div>
+  <button class="btn btn-pink btn-full" onclick="addEvent()">追加</button>`);
+}
+function addEvent(){
+  const name=$('neName').value.trim(),date=$('neDate').value;if(!name||!date){toast('名前と日付を入れてください');return;}
+  const e={id:'ev-'+uid(),date,name,type:$('neType').value,venue:$('neVenue').value.trim(),source:'manual',attend:{},driver:'',settled:false,note:''};
+  db.events.push(e);save();openEvent(e.id);
+}
+
+function openExpense(wid,eventId){
+  const w=wid?db.warikan.find(x=>x.id===wid):null;
+  const t=todayStr();
+  let eid=w?w.eventId:eventId;
+  if(!eid){const cand=db.events.filter(e=>e.date<=t&&isAtt(e)).sort((a,b)=>b.date.localeCompare(a.date))[0];eid=cand?cand.id:'';}
+  const ev=evById(eid),defT=w?w.targets:(ev&&isAtt(ev)?attendees(ev):cfg.members.map(m=>m.id));
+  const opts=db.events.filter(e=>isAtt(e)||e.id===eid).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,60);
+  openSheet(`<h2>${w?'支出を直す':'支出を追加'}</h2>
+  <div class="fg"><div class="fl">イベント</div><select class="fi" id="xEv">${opts.map(e=>`<option value="${e.id}" ${e.id===eid?'selected':''}>${fmtDate(e.date)} ${esc(e.name)}</option>`).join('')}</select>${opts.length?'':'<div class="muted" style="margin-top:4px">先に予定タブでイベントに参加の印を付けてください</div>'}</div>
+  <div class="fg"><div class="fl">内容</div><input class="fi" id="xName" value="${w?esc(rawName(w)):''}" placeholder="例：帰りの高速代"></div>
+  <div class="grid g2"><div class="fg"><div class="fl">金額</div><input class="fi" id="xAmt" type="number" inputmode="numeric" value="${w?w.amount:''}"></div>
+  <div class="fg"><div class="fl">立て替えた人</div><select class="fi" id="xPayer">${cfg.members.map(m=>`<option value="${m.id}" ${(w?w.payer:'')===m.id?'selected':''}>${esc(m.name)}</option>`).join('')}</select></div></div>
+  <div class="fg"><div class="fl">割る人</div><div class="toggles" id="xT">${cfg.members.map(m=>{const on=defT.includes(m.id);return `<button class="tg ${on?'on':''}" data-id="${m.id}" style="${on?`background:${m.color};border-color:${m.color}`:''}" onclick="this.classList.toggle('on');this.style.background=this.classList.contains('on')?'${m.color}':'';this.style.borderColor=this.classList.contains('on')?'${m.color}':''">${esc(m.name)}</button>`;}).join('')}</div></div>
+  <button class="btn btn-pink btn-full" onclick="saveExpense('${w?w.id:''}')">保存</button>
+  ${w?`<button class="btn btn-danger btn-full" style="margin-top:8px" onclick="deleteExpense('${w.id}')">削除</button>`:''}`);
+}
+function saveExpense(wid){
+  const eid=$('xEv').value,name=$('xName').value.trim(),amount=Math.round(+$('xAmt').value||0),payer=$('xPayer').value;
+  const targets=[...document.querySelectorAll('#xT .tg.on')].map(b=>b.dataset.id);
+  if(!eid||!name||amount<=0||!targets.length){toast('イベント・内容・金額・割る人を入れてください');return;}
+  const e=evById(eid);
+  if(wid){const w=db.warikan.find(x=>x.id===wid);Object.assign(w,{eventId:eid,name,amount,payer,targets});}
+  else db.warikan.push({id:'wk-'+uid(),eventId:eid,name,amount,payer,targets,date:todayStr(),note:''});
+  if(e&&e.settled)e.settled=false;   // 精算済みのイベントに追加したら未精算に戻す
+  save();openEvent(eid);toast('保存しました');
+}
+function deleteExpense(wid){if(!confirm('この支出を削除しますか？'))return;const w=db.warikan.find(x=>x.id===wid);db.warikan=db.warikan.filter(x=>x.id!==wid);save();w&&w.eventId?openEvent(w.eventId):closeSheet();}
+
+// ════════ タブ・インストール ════════
+function go(p){
+  ui.tab=p;document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('on',x.id==='p-'+p));
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+  $('fab').classList.toggle('show',p==='pay'||p==='home');document.querySelector('.main').scrollTop=0;
+}
+document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.p)));
+let installPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;const b=$('installBtn');if(b)b.style.display='flex';});
+async function installApp(){if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;renderSet();}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+boot();
 </script>
 </body>
 </html>
