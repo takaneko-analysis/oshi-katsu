@@ -7,7 +7,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="推し活">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#c94b7b">
 <title>推し活マネージャー｜高嶺のなでしこ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>
 :root{
   --pink:#c94b7b;--pink-light:#fbeaf0;--pink-dark:#8b2d55;
@@ -32,6 +36,10 @@ html,body{height:100%;overflow:hidden;font-family:'Hiragino Sans','Noto Sans JP'
 .hdr-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .alert-btn{background:var(--red-light);color:var(--red);font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;display:none;align-items:center;gap:3px;cursor:pointer;border:none;white-space:nowrap}
 .alert-btn.show{display:flex}
+.sync-pill{font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px;border:none;white-space:nowrap;background:var(--gray-light);color:var(--text-muted);cursor:pointer}
+.sync-pill.ok{background:var(--green-light);color:var(--green)}
+.sync-pill.busy{background:var(--blue-light);color:var(--blue)}
+.sync-pill.ng{background:var(--red-light);color:var(--red)}
 .dash-link{background:var(--blue-light);color:var(--blue);font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;border:none;cursor:pointer;white-space:nowrap;text-decoration:none;display:flex;align-items:center;gap:3px}
 
 /* ── Bottom Nav ── */
@@ -196,6 +204,7 @@ html,body{height:100%;overflow:hidden;font-family:'Hiragino Sans','Noto Sans JP'
     <div class="hdr-sub">高嶺のなでしこ</div>
   </div>
   <div class="hdr-right">
+    <button class="sync-pill" id="syncPill" onclick="syncNow()" style="display:none"></button>
     <a class="dash-link" href="https://takaneko-analysis.github.io/" target="_blank">📊 分析</a>
     <button class="alert-btn" id="alertBtn" onclick="openModal('alertModal')">🔔 <span id="alertCount">0</span></button>
   </div>
@@ -327,24 +336,21 @@ html,body{height:100%;overflow:hidden;font-family:'Hiragino Sans','Noto Sans JP'
       <div class="fg"><div class="flabel">ウェブアプリURL</div><input class="finput" id="gasUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" style="font-size:12px"></div>
       <button class="btn btn-pink btn-full" onclick="saveGasUrl()">✓ 連携を開始する</button>
       <div id="gasStatus" style="font-size:12px;color:var(--green);margin-top:8px;display:none">✅ 連携済み・データ同期中</div>
-      <div style="margin-top:12px">
-        <button class="btn btn-sm" onclick="copyGasCode()">📋 GASスクリプトをコピー</button>
-        <div id="gasCopyDone" style="display:none;color:var(--green);font-size:12px;margin-top:4px">✓ コピーしました！</div>
-      </div>
     </div>
 
     <div class="sec">🔑 Claude APIキー</div>
     <div class="settings-card">
-      <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;line-height:1.6">ツイート自動解析に使います。<a href="https://console.anthropic.com" target="_blank" style="color:var(--blue)">console.anthropic.com</a> で取得。</div>
-      <div class="fg"><div class="flabel">APIキー</div><input class="finput" id="cfg_api" type="password" placeholder="sk-ant-..."></div>
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;line-height:1.6">ツイート自動解析に使います。<a href="https://console.anthropic.com" target="_blank" style="color:var(--blue)">console.anthropic.com</a> で取得。キーはスプレッドシート側（GAS）にだけ保存され、スマホやリンクには残りません。登録は1人がすれば全員使えます。</div>
+      <div id="apiKeyState" style="font-size:12px;margin-bottom:8px;color:var(--text-muted)"></div>
+      <div class="fg"><div class="flabel">APIキー（入れ替えるときだけ入力）</div><input class="finput" id="cfg_api" type="password" placeholder="sk-ant-..." autocomplete="off"></div>
       <button class="btn btn-pink btn-full" onclick="saveApiKey()">保存</button>
     </div>
 
     <div class="sec">📲 メンバーに設定を共有</div>
     <div class="settings-card">
       <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;line-height:1.7">
-        GAS URLとAPIキーを設定済みの状態で「招待リンクを生成」を押してください。<br>
-        リンクをLINEで送るだけで、受け取った人は開くだけで即使えます。
+        「招待リンクを生成」を押して、LINEで送ってください。<br>
+        受け取った人はリンクを開くだけで同じデータを使えます（APIキーはリンクに含まれません）。
       </div>
       <button class="btn btn-pink btn-full" onclick="generateInvite()">🔗 招待リンクを生成</button>
       <div id="inviteArea" style="display:none;margin-top:12px">
@@ -354,22 +360,19 @@ html,body{height:100%;overflow:hidden;font-family:'Hiragino Sans','Noto Sans JP'
           <button class="btn btn-sm btn-pink" onclick="copyInviteLink()">コピー</button>
         </div>
         <div id="inviteCopied" style="display:none;color:var(--green);font-size:12px;margin-bottom:10px">✓ コピーしました！LINEに貼り付けて送ってください</div>
-        <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:6px">QRコード（その場で読み取り）</div>
-        <div style="text-align:center;background:#f8fafc;border-radius:var(--radius-sm);padding:16px">
-          <img id="qrImg" src="" alt="QRコード" style="width:180px;height:180px;border-radius:8px">
-        </div>
         <div style="font-size:11px;color:var(--text-muted);margin-top:8px;text-align:center;line-height:1.6">
-          ⚠️ このリンクにはAPIキーが含まれます。<br>信頼できるメンバーにのみ送ってください。
+          ⚠️ このリンクを知っている人はデータを見たり変更したりできます。<br>メンバーにだけ送ってください。
         </div>
       </div>
     </div>
 
-    <div class="sec">📱 ホーム画面への追加</div>
+    <div class="sec">📱 アプリとしてインストール</div>
     <div class="settings-card" style="font-size:13px;line-height:1.9;color:var(--text-muted)">
-      <b style="color:var(--text)">iPhone（Safariで開く）</b><br>共有ボタン →「ホーム画面に追加」→「追加」<br><br>
-      <b style="color:var(--text)">Android（Chromeで開く）</b><br>右上の3点メニュー →「ホーム画面に追加」
+      <button class="btn btn-pink btn-full" id="installBtn" style="display:none;margin-bottom:10px" onclick="installApp()">📲 アプリをインストール</button>
+      <b style="color:var(--text)">Android（Chromeで開く）</b><br>右上の3点メニュー →「アプリをインストール」<br><br>
+      <b style="color:var(--text)">iPhone（Safariで開く）</b><br>共有ボタン →「ホーム画面に追加」→「追加」
     </div>
-    <div style="text-align:center;padding:10px 0 20px;font-size:11px;color:var(--text-muted)">推し活マネージャー v4.0</div>
+    <div style="text-align:center;padding:10px 0 20px;font-size:11px;color:var(--text-muted)">推し活マネージャー v5.0</div>
   </div>
 
 </div>
@@ -507,7 +510,7 @@ const DEFAULT_MEMBERS=[
 const WALICA_MAP={'はや10':'太田','はや':'太田','しんくん':'角田','しん':'角田','じゅんじゅん':'福田','じゅん':'福田'};
 
 // ── State ──
-let cfg={gasUrl:'',apiKey:'',members:JSON.parse(JSON.stringify(DEFAULT_MEMBERS))};
+let cfg={gasUrl:'',hasApiKey:false,members:JSON.parse(JSON.stringify(DEFAULT_MEMBERS))};
 let db={events:[],tickets:[],warikan:[],drives:[]};
 let pendingEvent=null;
 let calY=new Date().getFullYear(), calM=new Date().getMonth();
@@ -515,50 +518,145 @@ let calY=new Date().getFullYear(), calM=new Date().getMonth();
 // ── Config (localStorage) ──
 function loadCfg(){
   try{const s=localStorage.getItem(LKEY);if(s){const c=JSON.parse(s);cfg={...cfg,...c};}}catch(e){}
+  legacyApiKey=cfg.apiKey||'';delete cfg.apiKey;   // 以前は端末にキーを保存していた
 }
-function saveCfgLocal(){localStorage.setItem(LKEY,JSON.stringify(cfg));}
+function saveCfgLocal(){try{localStorage.setItem(LKEY,JSON.stringify(cfg));}catch(e){}}
+let legacyApiKey='';
 
 // ── GAS API ──
-async function gasReq(action,payload={}){
+// 新しいAPIはPOST（本文JSON）。text/plain で送るとブラウザの事前確認(CORS)が要らない
+async function gasPost(action,payload={}){
   if(!cfg.gasUrl)throw new Error('GAS URL未設定');
-  const p=new URLSearchParams({action,data:JSON.stringify(payload)});
-  const r=await fetch(cfg.gasUrl+'?'+p,{cache:'no-store'});
+  const r=await fetch(cfg.gasUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,...payload}),cache:'no-store',redirect:'follow'});
   if(!r.ok)throw new Error('通信エラー '+r.status);
-  return r.json();
+  const j=await r.json();
+  if(!j.ok)throw new Error(j.error||'サーバーエラー');
+  return j;
 }
 
-// データ読み込み（GAS優先、fallback: localStorage）
+// ── 同期 ──
+// 最後にサーバーと一致していた状態(snap)と今の状態(db)の差分＝「変更した項目だけ」を送る。
+// サーバーは排他ロックを取って反映するので、3人が同時に使っても上書きし合わない。
+// 送れなかった変更はこの端末に残り、次に電波が戻ったときに自動で送る。
+const SKEY='oshi_snap_v5';
+const COLLS=['events','tickets','warikan','drives'];
+const emptyDb=()=>({events:[],tickets:[],warikan:[],drives:[]});
+const clone=o=>JSON.parse(JSON.stringify(o));
+let snap=null;            // サーバーと最後に一致した状態（null=まだ一度も同期していない）
+let syncing=false, syncAgain=false, syncTimer=null, lastSyncErr='';
+
+function diffOps(from,to){
+  const ops=[];
+  COLLS.forEach(c=>{
+    const a=new Map((from[c]||[]).map(x=>[x.id,JSON.stringify(x)]));
+    const b=new Map((to[c]||[]).map(x=>[x.id,x]));
+    b.forEach((item,id)=>{if(a.get(id)!==JSON.stringify(item))ops.push({op:'upsert',coll:c,item});});
+    a.forEach((_,id)=>{if(!b.has(id))ops.push({op:'delete',coll:c,id});});
+  });
+  return ops;
+}
+function applyOps(base,ops){
+  const out=clone(base);
+  ops.forEach(o=>{
+    const list=out[o.coll]||(out[o.coll]=[]);
+    if(o.op==='delete'){out[o.coll]=list.filter(x=>x.id!==o.id);}
+    else{const i=list.findIndex(x=>x.id===o.item.id);if(i>=0)list[i]=o.item;else list.push(o.item);}
+  });
+  return out;
+}
+function pendingOps(){return snap?diffOps(snap,db):[];}
+
+function persistLocal(){
+  try{localStorage.setItem(DKEY,JSON.stringify(db));if(snap)localStorage.setItem(SKEY,JSON.stringify(snap));}catch(e){}
+}
+function loadLocal(){
+  try{const s=localStorage.getItem(DKEY);if(s)db={...emptyDb(),...JSON.parse(s)};}catch(e){}
+  try{const s=localStorage.getItem(SKEY);if(s)snap={...emptyDb(),...JSON.parse(s)};}catch(e){}
+}
+
+function setSync(state,text){
+  const el=document.getElementById('syncPill');
+  if(!el)return;
+  if(!cfg.gasUrl){el.style.display='none';return;}
+  el.style.display='';el.className='sync-pill '+state;el.textContent=text;
+}
+function showSyncState(){
+  if(syncing){setSync('busy','同期中…');return;}
+  const n=pendingOps().length;
+  if(lastSyncErr)setSync('ng',n?`未同期 ${n}件 ↻`:'接続エラー ↻');
+  else if(n)setSync('busy',`未同期 ${n}件`);
+  else setSync('ok','✓ 同期済み');
+}
+
+// サーバーから最新を取り、まだ送っていない手元の変更を上に重ねる
+async function pull(){
+  const r=await gasPost('loadDb');
+  const server={...emptyDb(),...r.db};
+  // 初回（旧版から更新した直後）は、手元にだけあってサーバーに届いていなかった項目を拾って送る
+  const local=snap?pendingOps():diffOps(server,db).filter(o=>o.op==='upsert'&&!(server[o.coll]||[]).some(x=>x.id===o.item.id));
+  snap=server;
+  db=applyOps(server,local);
+  persistLocal();
+  return local.length;
+}
+
+async function syncNow(){
+  if(!cfg.gasUrl){showSyncState();return;}
+  if(syncing){syncAgain=true;return;}
+  syncing=true;lastSyncErr='';showSyncState();
+  try{
+    if(!snap){await pull();}                       // 初回: まずサーバーの状態を取る
+    const sent=clone(db);
+    const ops=diffOps(snap,sent);
+    if(ops.length){
+      const r=await gasPost('sync',{ops});
+      const server={...emptyDb(),...r.db};
+      const during=diffOps(sent,db);                // 送信中に手元でされた変更は残す
+      snap=server;db=applyOps(server,during);
+      if(during.length)syncAgain=true;
+    }else{
+      await pull();                                 // 送るものがなければ最新を取るだけ
+    }
+    persistLocal();render();
+  }catch(e){lastSyncErr=e.message||String(e);}
+  syncing=false;showSyncState();
+  if(syncAgain&&!lastSyncErr){syncAgain=false;syncNow();}
+}
+
+// データ読み込み（まず手元を表示 → サーバーと同期）
 async function loadData(){
+  loadLocal();render();showSyncState();
   if(cfg.gasUrl){
     try{
-      // cfgもGASから読む
-      const cr=await gasReq('loadCfg');
-      if(cr.ok&&cr.cfg&&cr.cfg.members&&cr.cfg.members.length){
-        cfg.members=cr.cfg.members;
-        saveCfgLocal();
+      const cr=await gasPost('loadCfg');
+      if(cr.cfg){
+        if(cr.cfg.members&&cr.cfg.members.length)cfg.members=cr.cfg.members;
+        cfg.hasApiKey=!!cr.cfg.hasApiKey;
+        saveCfgLocal();loadSettingsUI();buildAllForms();
       }
-      const dr=await gasReq('loadDb');
-      if(dr.ok&&dr.db) db={events:[],tickets:[],warikan:[],drives:[],...dr.db};
-    }catch(e){loadLocal();}
-  }else{loadLocal();}
-  render();
+    }catch(e){lastSyncErr=e.message||String(e);}
+    await syncNow();
+  }
 }
 
-function loadLocal(){
-  try{const s=localStorage.getItem(DKEY);if(s)db=JSON.parse(s);}catch(e){}
+// データ保存（手元にすぐ保存 → 少し待ってまとめて送る）
+function saveData(){
+  persistLocal();showSyncState();
+  clearTimeout(syncTimer);syncTimer=setTimeout(syncNow,400);
 }
 
-// データ保存（GAS + localStorage両方）
-async function saveData(){
-  localStorage.setItem(DKEY,JSON.stringify(db));
-  if(cfg.gasUrl){try{await gasReq('saveDb',db);}catch(e){}}
-}
-
-// cfg（メンバー設定等）を保存（GAS + localStorage）
+// cfg（メンバー設定）を保存
 async function saveCfgAll(){
   saveCfgLocal();
-  if(cfg.gasUrl){try{await gasReq('saveCfg',{members:cfg.members,apiKey:cfg.apiKey});}catch(e){}}
+  if(cfg.gasUrl){
+    const r=await gasPost('saveCfg',{members:cfg.members});
+    if(r.cfg)cfg.hasApiKey=!!r.cfg.hasApiKey;
+    saveCfgLocal();
+  }
 }
+
+window.addEventListener('online',()=>syncNow());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow();});
 
 // ── Helpers ──
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2);
@@ -692,20 +790,13 @@ function openDvModal(){buildAllForms();buildEventSelects();openModal('dvModal');
 async function doAnalyze(urlId,statusId,previewId,previewContentId,btnId){
   const url=document.getElementById(urlId).value.trim();
   if(!url){setStatus(statusId,'<span style="color:var(--red)">URLを入力してください</span>');return;}
-  if(!cfg.apiKey){setStatus(statusId,'<span style="color:var(--red)">⚠️ 設定タブでAPIキーを登録してください</span>');return;}
   if(!cfg.gasUrl){setStatus(statusId,'<span style="color:var(--red)">⚠️ GAS URLが未設定です</span>');return;}
   document.getElementById(btnId).disabled=true;
   document.getElementById(previewId).style.display='none';
   setStatus(statusId,'<div class="spin"></div>解析中（10〜20秒かかります）...');
   try{
     // GAS経由でAnthropicを呼ぶ（CORS回避）
-    const params=new URLSearchParams({
-      action:'analyze',
-      data:JSON.stringify({apiKey:cfg.apiKey,url,year:new Date().getFullYear()})
-    });
-    const res=await fetch(cfg.gasUrl+'?'+params,{cache:'no-store'});
-    const fd=await res.json();
-    if(!fd.ok) throw new Error('GASエラー');
+    const fd=await gasPost('analyze',{url,year:new Date().getFullYear()});
     const result=fd.result;
     const raw=(result.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
     let parsed=null;
@@ -835,36 +926,37 @@ function importWarikanCSV(input){
 // ── Settings save ──
 function saveGasUrl(){
   const url=document.getElementById('gasUrl').value.trim();
-  if(!url){alert('URLを入力してください');return;}
+  if(!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(url)){alert('「https://script.google.com/macros/s/…/exec」の形のURLを入力してください');return;}
+  if(url!==cfg.gasUrl){snap=null;try{localStorage.removeItem(SKEY);}catch(e){}}   // 別のシートに切り替えたら同期をやり直す
   cfg.gasUrl=url;saveCfgLocal();
   document.getElementById('gasStatus').style.display='block';
   loadData();
 }
-function saveApiKey(){
-  cfg.apiKey=document.getElementById('cfg_api').value.trim();
-  saveCfgAll();alert('APIキーを保存しました');
+async function saveApiKey(){
+  const key=document.getElementById('cfg_api').value.trim();
+  if(!key){alert('APIキーを入力してください');return;}
+  if(!cfg.gasUrl){alert('先にGAS URLを登録してください');return;}
+  try{
+    await gasPost('setApiKey',{apiKey:key});
+    cfg.hasApiKey=true;saveCfgLocal();
+    document.getElementById('cfg_api').value='';loadSettingsUI();
+    alert('APIキーを保存しました（全員のツイート解析で使えます）');
+  }catch(e){alert('保存できませんでした: '+e.message);}
 }
 function loadSettingsUI(){
   document.getElementById('gasUrl').value=cfg.gasUrl||'';
-  document.getElementById('cfg_api').value=cfg.apiKey||'';
+  document.getElementById('cfg_api').value='';
+  document.getElementById('apiKeyState').innerHTML=cfg.hasApiKey?'<span style="color:var(--green)">✅ 登録済み</span>':'<span style="color:var(--amber)">未登録</span>';
   if(cfg.gasUrl)document.getElementById('gasStatus').style.display='block';
   renderMemberEditList();
 }
 
-// ── 招待リンク生成 ──
+// ── 招待リンク生成（GAS URLだけを渡す。APIキーは含めない） ──
 function generateInvite(){
   if(!cfg.gasUrl){alert('先にGAS URLを登録・保存してください');return;}
-  if(!cfg.apiKey){alert('先にAPIキーを登録・保存してください');return;}
   const baseUrl=location.href.split('?')[0].split('#')[0];
-  const params=new URLSearchParams({
-    g: btoa(cfg.gasUrl),
-    a: btoa(cfg.apiKey)
-  });
-  const inviteUrl=`${baseUrl}?${params.toString()}`;
+  const inviteUrl=`${baseUrl}?${new URLSearchParams({g:btoa(cfg.gasUrl)}).toString()}`;
   document.getElementById('inviteLink').value=inviteUrl;
-  // QRコードはGoogle Charts APIで生成
-  const qrUrl=`https://chart.googleapis.com/chart?cht=qr&chs=300x300&chl=${encodeURIComponent(inviteUrl)}&choe=UTF-8`;
-  document.getElementById('qrImg').src=qrUrl;
   document.getElementById('inviteArea').style.display='block';
 }
 function copyInviteLink(){
@@ -880,70 +972,27 @@ function copyInviteLink(){
 function applyInviteParams(){
   const params=new URLSearchParams(location.search);
   const g=params.get('g');
-  const a=params.get('a');
-  if(!g&&!a) return false;
+  if(!g&&!params.get('a')) return false;
   try{
-    if(g){cfg.gasUrl=atob(g);}
-    if(a){cfg.apiKey=atob(a);}
+    if(g){const url=atob(g);if(url!==cfg.gasUrl){snap=null;try{localStorage.removeItem(SKEY);}catch(e){}}cfg.gasUrl=url;}
     saveCfgLocal();
-    // URLをきれいにする（パラメータを消す）
-    const cleanUrl=location.href.split('?')[0];
-    history.replaceState({},'',cleanUrl);
-    return true;
+    history.replaceState({},'',location.href.split('?')[0]);   // キーやURLを画面のURLに残さない
+    return !!g;
   }catch(e){return false;}
 }
 
-const GAS_CODE=`function doGet(e){
-  var ss=SpreadsheetApp.getActiveSpreadsheet();
-  var action=e.parameter.action;
-  var data=e.parameter.data?JSON.parse(e.parameter.data):{};
-  var out;
-  if(action==='saveDb'){
-    var s=ss.getSheetByName('db')||ss.insertSheet('db');
-    s.clearContents();s.getRange(1,1).setValue(JSON.stringify(data));
-    out={ok:true};
-  }else if(action==='loadDb'){
-    var s=ss.getSheetByName('db');
-    out={ok:true,db:s&&s.getLastRow()>0?JSON.parse(s.getRange(1,1).getValue()||'{}'):{}};
-  }else if(action==='saveCfg'){
-    var s=ss.getSheetByName('cfg')||ss.insertSheet('cfg');
-    s.clearContents();s.getRange(1,1).setValue(JSON.stringify(data));
-    out={ok:true};
-  }else if(action==='loadCfg'){
-    var s=ss.getSheetByName('cfg');
-    out={ok:true,cfg:s&&s.getLastRow()>0?JSON.parse(s.getRange(1,1).getValue()||'{}'):{}};
-  }else if(action==='analyze'){
-    // CORSを回避するためGAS経由でAnthropic APIを叩く
-    var apiKey=data.apiKey;
-    var tweetUrl=data.url;
-    var year=data.year||new Date().getFullYear();
-    var payload={
-      model:'claude-sonnet-4-20250514',
-      max_tokens:1000,
-      tools:[{type:'web_search_20250305',name:'web_search'}],
-      system:'アイドルグループ「高嶺のなでしこ」の推し活情報を抽出してJSONのみ返してください。余分なテキスト不要。\n{"name":"イベント名","date":"YYYY-MM-DDまたはnull","type":"ライブ|特典会|リリイベ|その他","venue":"会場名またはnull","site":"購入サイト名またはnull","url":"チケットURLまたはnull","deadline":"YYYY-MM-DDTHH:MMまたはnull","pay_deadline":"YYYY-MM-DDTHH:MMまたはnull","note":"重要情報"}\n現在'+year+'年。',
-      messages:[{role:'user',content:'このツイートのイベント情報を抽出: '+tweetUrl}]
-    };
-    var options={
-      method:'post',
-      contentType:'application/json',
-      headers:{'x-api-key':apiKey,'anthropic-version':'2023-06-01'},
-      payload:JSON.stringify(payload),
-      muteHttpExceptions:true
-    };
-    var resp=UrlFetchApp.fetch('https://api.anthropic.com/v1/messages',options);
-    var result=JSON.parse(resp.getContentText());
-    out={ok:true,result:result};
-  }else{out={ok:false};}
-  return ContentService.createTextOutput(JSON.stringify(out))
-    .setMimeType(ContentService.MimeType.JSON);
-}`;
-function copyGasCode(){
-  navigator.clipboard.writeText(GAS_CODE).then(()=>{
-    document.getElementById('gasCopyDone').style.display='block';
-    setTimeout(()=>document.getElementById('gasCopyDone').style.display='none',3000);
-  });
+// 以前この端末に保存していたAPIキーは、サーバー側へ移してから端末から消す
+async function migrateLegacyApiKey(){
+  if(!legacyApiKey||!cfg.gasUrl)return;
+  try{if(!cfg.hasApiKey)await gasPost('setApiKey',{apiKey:legacyApiKey});cfg.hasApiKey=true;}catch(e){return;}
+  legacyApiKey='';saveCfgLocal();loadSettingsUI();
 }
+
+// ── アプリのインストール ──
+let installPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;document.getElementById('installBtn').style.display='block';});
+async function installApp(){if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;document.getElementById('installBtn').style.display='none';}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
 
 // ── Render ──
 function render(){
@@ -1207,9 +1256,10 @@ if(hadInvite){
     setTimeout(()=>toast.remove(),3000);
   },500);
 }
+saveCfgLocal();          // 端末に残っていたAPIキーを消した状態で保存し直す
 loadSettingsUI();
 buildAllForms();
-loadData();
+loadData().then(migrateLegacyApiKey);
 </script>
 </body>
 </html>
